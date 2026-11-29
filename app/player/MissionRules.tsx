@@ -77,7 +77,7 @@ export default function MissionRules() {
   const wholeSetExp = allBadges.reduce((n, b) => n + RARITY_EXP[rarityFor(b.target)], 0);
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border-2 border-red-500 bg-[#1a0b0e] p-5 text-stone-200 shadow-[0_0_16px_rgba(220,38,38,0.4)]">
+    <section className="flex flex-col gap-4 rounded-2xl border-2 border-red-500 bg-[#450c13] p-5 text-stone-200 shadow-[0_0_16px_rgba(220,38,38,0.4)]">
       <div className="flex flex-col gap-1.5">
         <h2 className="text-lg font-bold text-red-300">ภารกิจ &quot;Mission โคตรตึง!&quot; 🚀🏸🏆</h2>
         <p className="text-sm text-stone-300">
@@ -123,7 +123,7 @@ export default function MissionRules() {
 
       <div className="flex flex-col gap-2">
         <h3 className="text-sm font-bold text-red-200">🔹 คะแนน EXP ได้จาก...</h3>
-        <ul className="flex flex-col divide-y divide-[#5a242b]/60 rounded-lg border border-[#5a242b] bg-[#1e0c0f]">
+        <ul className="flex flex-col divide-y divide-[#8b2a35]/60 rounded-lg border border-[#8b2a35] bg-[#2b070b]">
           {rules.map((r) => (
             <li key={r.label} className="flex items-center gap-3 px-3 py-2 text-[13px]">
               <span className="text-stone-300">{r.label}</span>
@@ -135,7 +135,7 @@ export default function MissionRules() {
             </li>
           ))}
         </ul>
-        <div className="flex flex-col gap-1.5 rounded-lg border border-[#5a242b] bg-[#1e0c0f] px-3 py-2.5">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-[#8b2a35] bg-[#2b070b] px-3 py-2.5">
           <p className="text-[11px] font-semibold text-red-200">
             ตัวอย่าง &quot;คู่ที่ไม่เคยเล่นด้วย&quot;
           </p>
@@ -164,7 +164,7 @@ export default function MissionRules() {
         <h3 className="text-sm font-bold text-red-200">
           🏅 ระดับเหรียญ — มี {tiers.length} ระดับ ({allBadges.length} เหรียญ)
         </h3>
-        <ul className="flex flex-col divide-y divide-[#5a242b]/60 rounded-lg border border-[#5a242b] bg-[#1e0c0f]">
+        <ul className="flex flex-col divide-y divide-[#8b2a35]/60 rounded-lg border border-[#8b2a35] bg-[#2b070b]">
           {tierRows.map((t) => (
             <li key={t.rarity} className="flex items-center gap-3 px-3 py-2.5">
               {/* Same ring shading the coins use, so the tier is recognisable
@@ -202,7 +202,7 @@ export default function MissionRules() {
         </p>
       </div>
 
-      <div className="flex flex-col gap-1 border-t border-[#5a242b] pt-3">
+      <div className="flex flex-col gap-1 border-t border-[#8b2a35] pt-3">
         <p className="text-[13px] text-stone-300">
           🗓 Season 2 เริ่ม 30 พ.ย. 2569 · วันสิ้นสุดกิจกรรม: ยังไม่มีกำหนด
         </p>

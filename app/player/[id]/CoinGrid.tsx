@@ -42,7 +42,7 @@ export default function CoinGrid({
           <h2 className="text-sm font-bold text-[#f2e3e3]">
             เหรียญสะสม {shelf && <span className="text-[11px] font-normal text-[#c49a9a]">· {currentLabel}</span>}
           </h2>
-          <span className="text-[11px] tabular-nums text-[#8a5e5e]">
+          <span className="text-[11px] tabular-nums text-[#a87272]">
             {earnedCount}/{achievements.length}
           </span>
         </div>
@@ -56,7 +56,7 @@ export default function CoinGrid({
       {shelf && shelf.achievements.length > 0 && (
         <section
           className="flex flex-col gap-2.5 rounded-xl border p-3.5"
-          style={{ borderColor: "#ffcf4d40", background: "linear-gradient(165deg, #44181e, #170a0c)" }}
+          style={{ borderColor: "#ffcf4d40", background: "linear-gradient(165deg, #5f1520, #2b070b)" }}
         >
           <div className="flex flex-col gap-0.5">
             <h2 className="text-[13px] font-bold text-[#ffcf4d]">{shelf.title}</h2>

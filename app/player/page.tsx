@@ -53,19 +53,28 @@ export default function PlayerPickerPage() {
     };
   }, [q]);
 
+  // The whole Mission page wears the season's dark red, like the leaderboard
+  // and profile — not just the rules box.
   return (
+    <div
+      className="min-h-full flex-1"
+      style={{
+        background:
+          "radial-gradient(ellipse at 50% -10%, #9b1b2a66, #3a0a10 55%), #3a0a10",
+      }}
+    >
     <main className="max-w-2xl mx-auto w-full p-6 flex flex-col gap-5">
-      <BackLink href="/" label="หน้าแรก" exact />
+      <BackLink href="/" label="หน้าแรก" exact tone="wine" />
 
       <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-bold">🚀 Mission โคตรตึง!</h1>
-        <p className="text-sm text-gray-500">พิมพ์ชื่อเพื่อดูสถิติ — ดูของตัวเองหรือของเพื่อนก็ได้</p>
+        <h1 className="text-xl font-bold text-[#fbf1f1]">🚀 Mission โคตรตึง!</h1>
+        <p className="text-sm text-[#d3b0b0]">พิมพ์ชื่อเพื่อดูสถิติ — ดูของตัวเองหรือของเพื่อนก็ได้</p>
       </div>
 
       {myId && (
         <Link
           href={`/player/${myId}`}
-          className="rounded-lg border-2 border-brand-300 bg-brand-50/60 px-4 py-3 text-sm font-medium text-brand-800 hover:border-brand-400"
+          className="rounded-lg border-2 border-red-400 bg-[#4d0f17] px-4 py-3 text-sm font-medium text-red-100 hover:border-red-300"
         >
           ⭐ ไปที่สถิติของฉัน
         </Link>
@@ -80,22 +89,22 @@ export default function PlayerPickerPage() {
         autoComplete="off"
       />
 
-      {loading && <p className="text-sm text-gray-400">กำลังค้นหา…</p>}
+      {loading && <p className="text-sm text-[#c49a9a]">กำลังค้นหา…</p>}
 
       {!loading && searched && results.length === 0 && (
-        <p className="text-sm text-gray-500">ไม่พบชื่อนี้ — ลองพิมพ์สั้นลง หรือเช็คตัวสะกดครับ</p>
+        <p className="text-sm text-[#d3b0b0]">ไม่พบชื่อนี้ — ลองพิมพ์สั้นลง หรือเช็คตัวสะกดครับ</p>
       )}
 
       {results.length > 0 && (
-        <ul className="flex flex-col divide-y divide-gray-100 border border-gray-200 rounded-lg overflow-hidden">
+        <ul className="flex flex-col divide-y divide-[#8b2a35] border border-[#8b2a35] rounded-lg overflow-hidden bg-[#4d0f17]">
           {results.map((r) => (
             <li key={r.id}>
               <Link
                 href={`/player/${r.id}`}
-                className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-gray-50"
+                className="flex items-center gap-2 px-4 py-3 text-sm text-[#f2e3e3] hover:bg-[#5f1520]"
               >
                 <span className="font-medium">{r.name}</span>
-                <span className="ml-auto text-xs text-gray-400">
+                <span className="ml-auto text-xs text-[#c49a9a]">
                   มือ {SKILL_LABELS[r.skillLevel] ?? r.skillLevel}
                 </span>
               </Link>
@@ -106,5 +115,6 @@ export default function PlayerPickerPage() {
 
       <MissionRules />
     </main>
+    </div>
   );
 }

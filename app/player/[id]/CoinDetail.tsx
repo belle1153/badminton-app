@@ -47,7 +47,7 @@ export default function CoinDetail({
       aria-label={achievement.label}
     >
       <div
-        className="ui-pop-in relative flex w-full max-w-[300px] flex-col gap-3 rounded-2xl border border-white/10 bg-[#1c0c10] p-5 text-[13px] text-[#e0c9c9] shadow-2xl"
+        className="ui-pop-in relative flex w-full max-w-[300px] flex-col gap-3 rounded-2xl border border-white/10 bg-[#3a0a10] p-5 text-[13px] text-[#e0c9c9] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button

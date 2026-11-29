@@ -47,7 +47,7 @@ function Avatar({
           className="h-full w-full rounded-full object-cover"
         />
       ) : (
-        <div className="grid h-full w-full place-items-center rounded-full bg-[#1e0c0f] text-xl">
+        <div className="grid h-full w-full place-items-center rounded-full bg-[#2b070b] text-xl">
           🏸
         </div>
       )}
@@ -81,7 +81,7 @@ export default async function LeaderboardPage() {
       className="min-h-full font-[family-name:var(--font-pixel-body)]"
       style={{
         background:
-          "radial-gradient(ellipse at 50% -10%, #9b1b2a66, #241014 55%), repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 3px), #241014",
+          "radial-gradient(ellipse at 50% -10%, #9b1b2a66, #3a0a10 55%), repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 3px), #3a0a10",
       }}
     >
       <main className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-3.5 pb-10 pt-4">
@@ -110,7 +110,7 @@ export default async function LeaderboardPage() {
         {summaryOpen && (
           <Link
             href="/leaderboard/summary"
-            className="flex items-center justify-between rounded border-2 border-amber-300/70 bg-[#331519] px-3 py-2.5 text-[13px] font-semibold text-amber-300 hover:bg-[#421c21]"
+            className="flex items-center justify-between rounded border-2 border-amber-300/70 bg-[#4d0f17] px-3 py-2.5 text-[13px] font-semibold text-amber-300 hover:bg-[#5f1520]"
           >
             🏆 สรุป Season 1 · Hall of Fame
             <span className="font-[family-name:var(--font-pixel-display)] text-[10px]">&gt;</span>
@@ -118,7 +118,7 @@ export default async function LeaderboardPage() {
         )}
 
         {top.length === 0 ? (
-          <p className="rounded border-2 border-[#5a242b] bg-[#331519] p-4 text-[13px] text-[#b48a8a]">
+          <p className="rounded border-2 border-[#8b2a35] bg-[#4d0f17] p-4 text-[13px] text-[#b48a8a]">
             {firstSeason
               ? "ยังไม่มีใครมีสถิติ — อันดับจะขึ้นหลังมีเกมที่เล่นจบครับ"
               : `${season.label} เพิ่งเริ่ม — อันดับจะขึ้นหลังมีเกมที่เล่นจบครับ`}
@@ -168,7 +168,7 @@ export default async function LeaderboardPage() {
                     >
                       <span
                         className="font-[family-name:var(--font-pixel-display)] text-[20px]"
-                        style={{ color: "#241014", textShadow: "0 1px 0 rgba(255,255,255,.4)" }}
+                        style={{ color: "#3a0a10", textShadow: "0 1px 0 rgba(255,255,255,.4)" }}
                       >
                         {style.label}
                       </span>
@@ -180,15 +180,15 @@ export default async function LeaderboardPage() {
 
             {/* 4th place down to the last player with EXP */}
             {rest.length > 0 && (
-              <section className="flex flex-col rounded border border-[#5a242b] bg-[#331519]">
+              <section className="flex flex-col rounded border border-[#8b2a35] bg-[#4d0f17]">
                 {rest.map((entry) => (
                   <Link
                     key={entry.athleteId}
                     href={`/player/${entry.athleteId}`}
-                    className="flex items-center gap-3 border-b border-[#5a242b] px-3 py-2.5 last:border-b-0 hover:bg-[#421c21]"
+                    className="flex items-center gap-3 border-b border-[#8b2a35] px-3 py-2.5 last:border-b-0 hover:bg-[#5f1520]"
                   >
                     {/* Wide enough for "=100" — three digits plus the tie marker. */}
-                    <span className="w-11 shrink-0 font-[family-name:var(--font-pixel-display)] text-[11px] text-[#7f5555]">
+                    <span className="w-11 shrink-0 font-[family-name:var(--font-pixel-display)] text-[11px] text-[#a06a6a]">
                       {sharedRanks.has(entry.rank) ? "=" : ""}
                       {entry.rank}
                     </span>
@@ -209,7 +209,7 @@ export default async function LeaderboardPage() {
               </section>
             )}
 
-            <p className="text-[11px] text-[#704a4a]">
+            <p className="text-[11px] text-[#956262]">
               EXP มาจากการมาเล่นและลงสนามจริง — คนละเรื่องกับระดับมือ · คะแนนเท่ากันได้อันดับเท่ากัน
             </p>
           </>

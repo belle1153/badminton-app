@@ -18,6 +18,8 @@ const TONES = {
   light: "border-gray-200 bg-white text-gray-600 shadow-sm hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900",
   // For the dark TUA TUENG GAMES player pages.
   dark: "border-[#2f6690] bg-[#102843] text-[#dbe6f0] hover:border-[#4f83ac] hover:text-white",
+  // The dark red มิชชั่นโคตรตึง pages (Season 2).
+  wine: "border-[#8b2a35] bg-[#4d0f17] text-[#f2e3e3] hover:border-red-400 hover:text-white",
 };
 
 export default function BackLink({

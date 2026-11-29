@@ -22,8 +22,8 @@ export default async function QuestBoard() {
       key={q.id}
       className="flex items-center gap-3 rounded border px-3 py-2.5"
       style={{
-        borderColor: kind === "active" ? "#ff4d5e" : "#5a242b",
-        background: kind === "active" ? "rgba(255,77,94,.08)" : "#331519",
+        borderColor: kind === "active" ? "#ff4d5e" : "#8b2a35",
+        background: kind === "active" ? "rgba(255,77,94,.08)" : "#4d0f17",
       }}
     >
       <span className="text-xl leading-none">{q.icon}</span>
@@ -44,7 +44,7 @@ export default async function QuestBoard() {
           style={
             kind === "active"
               ? { background: "rgba(255,77,94,.2)", color: "#ff9aa2" }
-              : { background: "#421c21", color: "#b48a8a" }
+              : { background: "#5f1520", color: "#b48a8a" }
           }
         >
           {kind === "active" ? "กำลังทำ" : "เร็วๆ นี้"}
