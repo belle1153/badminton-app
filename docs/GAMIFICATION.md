@@ -54,6 +54,17 @@ rules list drifts the moment any of these move.
 | Each first-time partner (max 3/day, 6/week) | +15 |
 | Each earned badge | +10 – 100 by tier |
 | Each completed quest | set by the admin |
+| Season 2 on: bill paid before midnight of the play day (not a no-show's fine) | +50 |
+| Season 2 on: each play day withdrawn from | −100 |
+
+**Season 2's bill and withdrawal rules** (`payWithdrawExp` on the season in
+`lib/seasons.ts`, applied in `payWithdrawAdjustments`, `lib/playerProgress.ts`).
+"On time" for EXP is `paidAt` before 00:00 ICT after the play day, stricter than
+the จ่ายตรงเวลา badge (noon the next day), which is unchanged. A withdrawal costs
+once per day, only if the player isn't back on that day's list (re-signing or
+the admin clearing a duplicate costs nothing), and only if it was made after
+Season 2 began. A season's EXP never goes below 0, so withdrawals can't eat
+into Level earned in an earlier season. Season 1 has neither rule.
 
 **Attendance is a day with a finished game, not `SignUp.checkedInAt`.** The club
 does not use the check-in button — it is null on every row in the database — so
@@ -64,8 +75,8 @@ control, so rewarding it would hand out EXP for someone else's action and
 penalise players on days the admin didn't get round to it. The same reasoning
 removed the badge that counted checkouts.
 
-**"First-time partner" means ever, not per day.** The set of partners carries
-across every day a player has ever played. Monday with A, B, C pays +45;
+**"First-time partner" means per season, not per day.** The set of partners
+carries across every day a player has played in the season. Monday with A, B, C pays +45;
 Wednesday with A, X, Y pays only +30. Partners met past a cap still count as
 met, so the caps limit the reward rather than deferring it.
 

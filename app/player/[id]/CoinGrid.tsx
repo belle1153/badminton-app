@@ -39,10 +39,10 @@ export default function CoinGrid({
     <>
       <section className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-2">
-          <h2 className="text-sm font-bold text-[#e2e8f2]">
-            เหรียญสะสม {shelf && <span className="text-[11px] font-normal text-[#8fa3bd]">· {currentLabel}</span>}
+          <h2 className="text-sm font-bold text-[#f2e3e3]">
+            เหรียญสะสม {shelf && <span className="text-[11px] font-normal text-[#c49a9a]">· {currentLabel}</span>}
           </h2>
-          <span className="text-[11px] tabular-nums text-[#5d7086]">
+          <span className="text-[11px] tabular-nums text-[#8a5e5e]">
             {earnedCount}/{achievements.length}
           </span>
         </div>
@@ -56,11 +56,11 @@ export default function CoinGrid({
       {shelf && shelf.achievements.length > 0 && (
         <section
           className="flex flex-col gap-2.5 rounded-xl border p-3.5"
-          style={{ borderColor: "#ffcf4d40", background: "linear-gradient(165deg, #2a3650, #121a2c)" }}
+          style={{ borderColor: "#ffcf4d40", background: "linear-gradient(165deg, #44181e, #170a0c)" }}
         >
           <div className="flex flex-col gap-0.5">
             <h2 className="text-[13px] font-bold text-[#ffcf4d]">{shelf.title}</h2>
-            <span className="text-[11px] tabular-nums text-[#a9bdd3]">{shelf.summary}</span>
+            <span className="text-[11px] tabular-nums text-[#d3b0b0]">{shelf.summary}</span>
           </div>
           <div className="flex flex-wrap gap-2.5">
             {shelf.achievements.map((a, i) => (

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { buildCostRows, sessionFees } from "@/lib/costing";
+import { buildCostRows, couponLabel, sessionFees } from "@/lib/costing";
 import { COST_SIGNUP_INCLUDE, costAttendees } from "@/lib/costReport";
 
 export const dynamic = "force-dynamic";
@@ -74,10 +74,15 @@ export default async function SessionCostPage({
                   <td className="px-2 py-1.5">
                     {r.name}
                     {r.noShow && <span className="ml-1.5 text-amber-600 font-medium">ไม่มา</span>}
+                    {r.coupon && (
+                      <span className="ml-1.5 text-[11px] text-violet-700 font-medium">
+                        🎟️ {couponLabel(r.coupon)}
+                      </span>
+                    )}
                   </td>
                   <td className="px-2 py-1.5 text-gray-500">{r.noShow ? "—" : r.slot}</td>
                   <td className="px-2 py-1.5 text-right">{r.games}</td>
-                  <td className="px-2 py-1.5 text-right">{r.entryBaht || "—"}</td>
+                  <td className="px-2 py-1.5 text-right">{r.coupon ? r.entryBaht : r.entryBaht || "—"}</td>
                   <td className="px-2 py-1.5 text-right">{r.gameBaht}</td>
                   <td className="px-2 py-1.5 text-right font-semibold">{r.totalBaht}</td>
                   <td className="px-2 py-1.5 text-center">

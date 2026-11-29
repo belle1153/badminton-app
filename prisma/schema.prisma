@@ -103,6 +103,10 @@ model SignUp {
   checkedInAt    DateTime?
   checkedOutAt   DateTime? // when they left (per-person billing clock stops)
   paidAt         DateTime? // when the admin marked their bill collected (null = ยอดค้าง)
+  // Discount coupon on the entry fee, picked by the admin on the cost page:
+  // "FREE_ENTRY" = ฟรีค่าสนาม, "HALF_ENTRY" = ลด 50% (95 → 47). Null = none.
+  // A no-show's fine is never discounted. See lib/costing.ts.
+  coupon         String?
   addedByAdmin   Boolean       @default(false) // true = admin quick-add, false = self sign-up
   withdrawnAt    DateTime? // when the name was withdrawn (for the withdrawal log)
   createdAt      DateTime      @default(now())

@@ -22,14 +22,14 @@ export default async function QuestBoard() {
       key={q.id}
       className="flex items-center gap-3 rounded border px-3 py-2.5"
       style={{
-        borderColor: kind === "active" ? "#4f9fe6" : "#384a63",
-        background: kind === "active" ? "rgba(79,159,230,.08)" : "#232f42",
+        borderColor: kind === "active" ? "#ff4d5e" : "#5a242b",
+        background: kind === "active" ? "rgba(255,77,94,.08)" : "#331519",
       }}
     >
       <span className="text-xl leading-none">{q.icon}</span>
       <div className="flex min-w-0 flex-col">
-        <span className="truncate text-[13px] font-semibold text-[#e2e8f2]">{q.title}</span>
-        <span className="text-[11px] text-[#8095ad]">
+        <span className="truncate text-[13px] font-semibold text-[#f2e3e3]">{q.title}</span>
+        <span className="text-[11px] text-[#b48a8a]">
           {kind === "upcoming" ? "เริ่ม " : ""}
           {thaiQuestRange(q.startDate, q.endDate)}
         </span>
@@ -43,8 +43,8 @@ export default async function QuestBoard() {
           className="rounded-full px-2 py-0.5 text-[10px] font-medium"
           style={
             kind === "active"
-              ? { background: "rgba(79,159,230,.2)", color: "#8fc4f5" }
-              : { background: "#2a3950", color: "#8095ad" }
+              ? { background: "rgba(255,77,94,.2)", color: "#ff9aa2" }
+              : { background: "#421c21", color: "#b48a8a" }
           }
         >
           {kind === "active" ? "กำลังทำ" : "เร็วๆ นี้"}
@@ -55,8 +55,8 @@ export default async function QuestBoard() {
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-sm font-bold text-[#f2f5fa]">🎯 เควสของก๊วน</h2>
-      <p className="-mt-1 text-[11px] text-[#8095ad]">ทำสำเร็จรับ EXP เพิ่ม · ระบบคิดผู้ผ่านให้เอง</p>
+      <h2 className="text-sm font-bold text-[#fbf1f1]">🎯 เควสของก๊วน</h2>
+      <p className="-mt-1 text-[11px] text-[#b48a8a]">ทำสำเร็จรับ EXP เพิ่ม · ระบบคิดผู้ผ่านให้เอง</p>
       <div className="flex flex-col gap-2">
         {active.map((q) => card(q, "active"))}
         {upcoming.map((q) => card(q, "upcoming"))}

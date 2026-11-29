@@ -14,6 +14,32 @@ import { slotClock } from "@/lib/sessionTime";
 /** Flat fine charged to a confirmed sign-up who never checked in (a no-show). */
 export const NO_SHOW_FEE = 100;
 
+/**
+ * Discount coupons on the entry fee (ค่าสนาม), picked per person by the admin
+ * on the cost page. The game fee is never discounted, and neither is a
+ * no-show's fine.
+ */
+export type Coupon = "FREE_ENTRY" | "HALF_ENTRY";
+export const COUPONS: { id: Coupon; label: string }[] = [
+  { id: "FREE_ENTRY", label: "ฟรีค่าสนาม" },
+  { id: "HALF_ENTRY", label: "ลด 50% ค่าสนาม" },
+];
+
+export function parseCoupon(v: unknown): Coupon | null {
+  return v === "FREE_ENTRY" || v === "HALF_ENTRY" ? v : null;
+}
+
+export function couponLabel(c: Coupon | null): string | null {
+  return COUPONS.find((x) => x.id === c)?.label ?? null;
+}
+
+/** The entry fee after a coupon: free = 0, half = rounded down (95 → 47). */
+export function entryAfterCoupon(entryFee: number, coupon: Coupon | null): number {
+  if (coupon === "FREE_ENTRY") return 0;
+  if (coupon === "HALF_ENTRY") return Math.floor(entryFee / 2);
+  return entryFee;
+}
+
 export interface CostAttendee {
   id: string;
   name: string;
@@ -26,6 +52,8 @@ export interface CostAttendee {
   onCourt?: boolean;
   /** Admin has marked their bill collected. */
   paid?: boolean;
+  /** Discount on the entry fee. */
+  coupon?: Coupon | null;
 }
 
 export interface CostRow {
@@ -49,6 +77,8 @@ export interface CostRow {
   onCourt: boolean;
   /** Bill already collected. */
   paid: boolean;
+  /** Coupon applied to entryBaht — always null for a no-show. */
+  coupon: Coupon | null;
 }
 
 /**
@@ -102,15 +132,18 @@ export function buildCostRows(
       };
       // Didn't come: flat no-show fine, no entry/game, no clock.
       if (a.noShow) {
-        return { ...base, out: null, games: 0, entryBaht: 0, gameBaht: 0, totalBaht: NO_SHOW_FEE, live: false, noShow: true };
+        return { ...base, out: null, games: 0, entryBaht: 0, gameBaht: 0, totalBaht: NO_SHOW_FEE, live: false, noShow: true, coupon: null };
       }
+      const coupon = a.coupon ?? null;
+      const entryBaht = entryAfterCoupon(entryFee, coupon);
       const gameBaht = a.gamesPlayed * gameFee;
       return {
         ...base,
+        coupon,
         out: a.checkedOutAt,
-        entryBaht: entryFee,
+        entryBaht,
         gameBaht,
-        totalBaht: entryFee + gameBaht,
+        totalBaht: entryBaht + gameBaht,
         live: a.checkedOutAt == null,
         noShow: false,
       };

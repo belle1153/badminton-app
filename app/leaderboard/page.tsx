@@ -47,7 +47,7 @@ function Avatar({
           className="h-full w-full rounded-full object-cover"
         />
       ) : (
-        <div className="grid h-full w-full place-items-center rounded-full bg-[#1a2433] text-xl">
+        <div className="grid h-full w-full place-items-center rounded-full bg-[#1e0c0f] text-xl">
           🏸
         </div>
       )}
@@ -81,26 +81,26 @@ export default async function LeaderboardPage() {
       className="min-h-full font-[family-name:var(--font-pixel-body)]"
       style={{
         background:
-          "radial-gradient(ellipse at 50% -10%, #6b4f1655, #1c2536 55%), repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 3px), #1c2536",
+          "radial-gradient(ellipse at 50% -10%, #9b1b2a66, #241014 55%), repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 3px), #241014",
       }}
     >
       <main className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-3.5 pb-10 pt-4">
         <Link
           href="/"
-          className="flex items-center gap-1.5 self-start text-[13px] font-semibold text-[#8fa3bd] hover:text-white"
+          className="flex items-center gap-1.5 self-start text-[13px] font-semibold text-[#c49a9a] hover:text-white"
         >
           <span className="font-[family-name:var(--font-pixel-display)] text-[10px]">&lt;</span>
           หน้าแรก
         </Link>
 
         <div className="flex flex-col gap-1">
-          <h1 className="flex items-center gap-2 text-xl font-bold text-[#f2f5fa]">
+          <h1 className="flex items-center gap-2 text-xl font-bold text-[#fbf1f1]">
             🏆 อันดับโคตรตึง!
-            <span className="rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-bold text-[#0b1c30]">
+            <span className="rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-bold text-[#2a0d10]">
               {season.label}
             </span>
           </h1>
-          <p className="text-[12.5px] text-[#8095ad]">
+          <p className="text-[12.5px] text-[#b48a8a]">
             {firstSeason
               ? "อันดับทุกคนในก๊วน — วัดจาก EXP"
               : `อันดับทุกคนในก๊วน — วัดจาก EXP ของ ${season.label} (นับใหม่ทุก Season · Lv. ไม่ลด)`}
@@ -110,7 +110,7 @@ export default async function LeaderboardPage() {
         {summaryOpen && (
           <Link
             href="/leaderboard/summary"
-            className="flex items-center justify-between rounded border-2 border-amber-300/70 bg-[#232f42] px-3 py-2.5 text-[13px] font-semibold text-amber-300 hover:bg-[#2a3950]"
+            className="flex items-center justify-between rounded border-2 border-amber-300/70 bg-[#331519] px-3 py-2.5 text-[13px] font-semibold text-amber-300 hover:bg-[#421c21]"
           >
             🏆 สรุป Season 1 · Hall of Fame
             <span className="font-[family-name:var(--font-pixel-display)] text-[10px]">&gt;</span>
@@ -118,7 +118,7 @@ export default async function LeaderboardPage() {
         )}
 
         {top.length === 0 ? (
-          <p className="rounded border-2 border-[#384a63] bg-[#232f42] p-4 text-[13px] text-[#8095ad]">
+          <p className="rounded border-2 border-[#5a242b] bg-[#331519] p-4 text-[13px] text-[#b48a8a]">
             {firstSeason
               ? "ยังไม่มีใครมีสถิติ — อันดับจะขึ้นหลังมีเกมที่เล่นจบครับ"
               : `${season.label} เพิ่งเริ่ม — อันดับจะขึ้นหลังมีเกมที่เล่นจบครับ`}
@@ -145,7 +145,7 @@ export default async function LeaderboardPage() {
                           className="flex max-w-full flex-col items-center gap-1"
                         >
                           <Avatar entry={entry} size={size} ring={style.metal} />
-                          <span className="max-w-[72px] truncate text-[11px] font-semibold text-[#e2e8f2]">
+                          <span className="max-w-[72px] truncate text-[11px] font-semibold text-[#f2e3e3]">
                             {entry.name}
                           </span>
                         </Link>
@@ -168,7 +168,7 @@ export default async function LeaderboardPage() {
                     >
                       <span
                         className="font-[family-name:var(--font-pixel-display)] text-[20px]"
-                        style={{ color: "#1c2536", textShadow: "0 1px 0 rgba(255,255,255,.4)" }}
+                        style={{ color: "#241014", textShadow: "0 1px 0 rgba(255,255,255,.4)" }}
                       >
                         {style.label}
                       </span>
@@ -180,28 +180,28 @@ export default async function LeaderboardPage() {
 
             {/* 4th place down to the last player with EXP */}
             {rest.length > 0 && (
-              <section className="flex flex-col rounded border border-[#384a63] bg-[#232f42]">
+              <section className="flex flex-col rounded border border-[#5a242b] bg-[#331519]">
                 {rest.map((entry) => (
                   <Link
                     key={entry.athleteId}
                     href={`/player/${entry.athleteId}`}
-                    className="flex items-center gap-3 border-b border-[#384a63] px-3 py-2.5 last:border-b-0 hover:bg-[#2a3950]"
+                    className="flex items-center gap-3 border-b border-[#5a242b] px-3 py-2.5 last:border-b-0 hover:bg-[#421c21]"
                   >
                     {/* Wide enough for "=100" — three digits plus the tie marker. */}
-                    <span className="w-11 shrink-0 font-[family-name:var(--font-pixel-display)] text-[11px] text-[#54687e]">
+                    <span className="w-11 shrink-0 font-[family-name:var(--font-pixel-display)] text-[11px] text-[#7f5555]">
                       {sharedRanks.has(entry.rank) ? "=" : ""}
                       {entry.rank}
                     </span>
                     <Avatar entry={entry} size={36} ring={entry.theme.accent} />
                     <div className="flex min-w-0 flex-col">
-                      <span className="truncate text-[13px] font-semibold text-[#e2e8f2]">
+                      <span className="truncate text-[13px] font-semibold text-[#f2e3e3]">
                         {entry.name}
                       </span>
-                      <span className="text-[11px] text-[#8095ad]">
+                      <span className="text-[11px] text-[#b48a8a]">
                         Lv.{entry.level} {entry.rankTitle}
                       </span>
                     </div>
-                    <span className="ml-auto shrink-0 text-[12px] tabular-nums text-[#9fb4c9]">
+                    <span className="ml-auto shrink-0 text-[12px] tabular-nums text-[#cfa7a7]">
                       {entry.exp.toLocaleString()} EXP
                     </span>
                   </Link>
@@ -209,7 +209,7 @@ export default async function LeaderboardPage() {
               </section>
             )}
 
-            <p className="text-[11px] text-[#4a5b70]">
+            <p className="text-[11px] text-[#704a4a]">
               EXP มาจากการมาเล่นและลงสนามจริง — คนละเรื่องกับระดับมือ · คะแนนเท่ากันได้อันดับเท่ากัน
             </p>
           </>

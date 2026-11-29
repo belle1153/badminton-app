@@ -7,7 +7,14 @@ import {
   type PlayerProgress,
   type ProgressSignUp,
 } from "@/lib/playerProgress";
-import { currentSeason, inSeason, startedSeasons, type Season, type SeasonId } from "@/lib/seasons";
+import {
+  currentSeason,
+  inSeason,
+  seasonStartsAt,
+  startedSeasons,
+  type Season,
+  type SeasonId,
+} from "@/lib/seasons";
 
 export interface SeasonProgress {
   season: Season;
@@ -48,7 +55,10 @@ export function buildSeasonedProgress(
       signUps.filter((s) => inSeason(s.session.date, season)),
       clubDays.filter((d) => inSeason(d, season)),
       questExpBySeason.get(season.id) ?? 0,
-      i === 0 ? {} : { foundingWindow: 0 }
+      {
+        ...(i === 0 ? {} : { foundingWindow: 0 }),
+        payWithdrawFrom: season.payWithdrawExp ? seasonStartsAt(season) : null,
+      }
     );
     // The founding coin belongs to the club's first days only; with no
     // founding window it is never earned, so dropping it costs no EXP.
@@ -73,7 +83,8 @@ export async function loadSeasonedProgress(
 ): Promise<SeasonedProgress> {
   const [signUps, clubDays] = await Promise.all([
     prisma.signUp.findMany({
-      where: { athleteId, status: { not: "WITHDRAWN" } },
+      // Withdrawn rows too: they carry the Season 2 withdrawal penalty.
+      where: { athleteId },
       select: PROGRESS_SIGNUP_SELECT,
     }),
     loadClubPlayDays(),

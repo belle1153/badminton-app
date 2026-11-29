@@ -14,7 +14,7 @@ import { expForStep } from "@/lib/levels";
  * people act on have to come from the same constants that score them.
  */
 export default function MissionRules() {
-  const rules: { label: string; value: string }[] = [
+  const rules: { label: string; value: string; minus?: boolean }[] = [
     { label: "มาเล่น 1 วัน (มีเกมที่เล่นจบ)", value: `+${EXP_RATES.perDay}` },
     { label: "เล่น 1 เกม", value: `+${EXP_RATES.perGame}` },
     { label: "ชนะ 1 เกม", value: `+${EXP_RATES.perWin}` },
@@ -23,12 +23,21 @@ export default function MissionRules() {
       value: `+${EXP_RATES.streakBonus}/ครั้ง`,
     },
     {
-      label: `จับคู่กับคนที่ไม่เคยเล่นด้วยมาก่อนเลย — นับครั้งเดียวต่อคนตลอดกาล (สูงสุด ${EXP_RATES.newPartnerDailyCap} คน/วัน และไม่เกิน ${EXP_RATES.newPartnerWeeklyCap} คน/สัปดาห์)`,
+      label: `จับคู่กับคนที่ไม่เคยเล่นด้วยมาก่อนเลย — นับครั้งเดียวต่อคนต่อ Season (สูงสุด ${EXP_RATES.newPartnerDailyCap} คน/วัน และไม่เกิน ${EXP_RATES.newPartnerWeeklyCap} คน/สัปดาห์)`,
       value: `+${EXP_RATES.newPartnerBonus}/คน`,
     },
     {
       label: "เก็บเหรียญได้ 1 เหรียญ",
       value: `+${RARITY_EXP.common}–${RARITY_EXP.legendary}`,
+    },
+    {
+      label: "จ่ายเงินตรงเวลา — จ่ายก่อนเที่ยงคืนของวันที่ตี (ค่าปรับคนไม่มาไม่นับ)",
+      value: `+${EXP_RATES.onTimePay}/ครั้ง`,
+    },
+    {
+      label: "ถอนชื่อ — นับวันละครั้ง (ถอนแล้วลงชื่อกลับมาวันเดิมไม่โดน)",
+      value: `−${EXP_RATES.withdrawPenalty}/ครั้ง`,
+      minus: true,
     },
   ];
 
@@ -68,60 +77,69 @@ export default function MissionRules() {
   const wholeSetExp = allBadges.reduce((n, b) => n + RARITY_EXP[rarityFor(b.target)], 0);
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border-2 border-sky-400 bg-[#141d2b] p-5 text-slate-200 shadow-[0_0_16px_rgba(79,159,230,0.3)]">
+    <section className="flex flex-col gap-4 rounded-2xl border-2 border-red-500 bg-[#1a0b0e] p-5 text-stone-200 shadow-[0_0_16px_rgba(220,38,38,0.4)]">
       <div className="flex flex-col gap-1.5">
-        <h2 className="text-lg font-bold text-sky-300">ภารกิจ &quot;Mission โคตรตึง!&quot; 🚀🏸🏆</h2>
-        <p className="text-sm text-slate-300">
+        <h2 className="text-lg font-bold text-red-300">ภารกิจ &quot;Mission โคตรตึง!&quot; 🚀🏸🏆</h2>
+        <p className="text-sm text-stone-300">
           เล่นแบดที่ก๊วนแล้วเก็บคะแนน EXP และเหรียญสะสม เพิ่ม Level ของตัวเอง ลุ้นรับรางวัล 🎉
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-bold text-sky-200">🔸 กติกาง่ายๆ</h3>
-        <ul className="flex flex-col gap-1.5 text-[13px] text-slate-300">
+        <h3 className="text-sm font-bold text-red-200">🔸 กติกาง่ายๆ</h3>
+        <ul className="flex flex-col gap-1.5 text-[13px] text-stone-300">
           <li className="flex gap-2">
-            <span className="text-sky-400">•</span>
+            <span className="text-red-400">•</span>
             <span>
               ลงชื่อมาเล่นผ่านแอป Tua Tueng Go! —{" "}
-              <strong className="text-slate-100">ใช้ชื่อเดิมทุกครั้ง</strong> ระบบจะดึงประวัติเดิมให้
+              <strong className="text-stone-100">ใช้ชื่อเดิมทุกครั้ง</strong> ระบบจะดึงประวัติเดิมให้
               (อยากเปลี่ยนชื่อแจ้งแอดมิน)
             </span>
           </li>
           <li className="flex gap-2">
-            <span className="text-sky-400">•</span>
+            <span className="text-red-400">•</span>
             <span>ยิ่งมาเล่นและลงสนามบ่อย ยิ่งได้ EXP และเหรียญ ทำให้อัพ Level เร็วขึ้น</span>
           </li>
           <li className="flex gap-2">
-            <span className="text-sky-400">•</span>
+            <span className="text-red-400">•</span>
             <span>
-              <strong className="text-slate-100">Level ไม่เกี่ยวกับระดับมือ</strong> (RK BG N S P) —
+              <strong className="text-stone-100">Level ไม่เกี่ยวกับระดับมือ</strong> (RK BG N S P) —
               วัดจากความขยันมาเล่นเป็นหลัก
             </span>
           </li>
           <li className="flex gap-2">
-            <span className="text-sky-400">•</span>
+            <span className="text-red-400">•</span>
+            <span>
+              <strong className="text-stone-100">EXP และเหรียญเริ่มนับใหม่ทุก Season</strong> — Level
+              สะสมต่อ ไม่ลด · ของ Season 1 ยังดูได้ในโปรไฟล์
+            </span>
+          </li>
+          <li className="flex gap-2">
+            <span className="text-red-400">•</span>
             <span>สมาชิก Top 5 จะได้รับรางวัลจากก๊วนตัวตึง 🏆</span>
           </li>
         </ul>
       </div>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-bold text-sky-200">🔹 คะแนน EXP ได้จาก...</h3>
-        <ul className="flex flex-col divide-y divide-slate-700/60 rounded-lg border border-slate-700 bg-[#0f1622]">
+        <h3 className="text-sm font-bold text-red-200">🔹 คะแนน EXP ได้จาก...</h3>
+        <ul className="flex flex-col divide-y divide-[#5a242b]/60 rounded-lg border border-[#5a242b] bg-[#1e0c0f]">
           {rules.map((r) => (
             <li key={r.label} className="flex items-center gap-3 px-3 py-2 text-[13px]">
-              <span className="text-slate-300">{r.label}</span>
-              <span className="ml-auto shrink-0 font-bold tabular-nums text-emerald-400">
+              <span className="text-stone-300">{r.label}</span>
+              <span
+                className={`ml-auto shrink-0 font-bold tabular-nums ${r.minus ? "text-rose-400" : "text-emerald-400"}`}
+              >
                 {r.value}
               </span>
             </li>
           ))}
         </ul>
-        <div className="flex flex-col gap-1.5 rounded-lg border border-slate-700 bg-[#0f1622] px-3 py-2.5">
-          <p className="text-[11px] font-semibold text-sky-200">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-[#5a242b] bg-[#1e0c0f] px-3 py-2.5">
+          <p className="text-[11px] font-semibold text-red-200">
             ตัวอย่าง &quot;คู่ที่ไม่เคยเล่นด้วย&quot;
           </p>
-          <p className="text-[11px] leading-relaxed text-slate-400">
+          <p className="text-[11px] leading-relaxed text-stone-400">
             จันทร์ เล่นกับ A, B, C → ใหม่ทั้ง 3 คน{" "}
             <span className="font-semibold text-emerald-400">
               +{EXP_RATES.newPartnerBonus * 3}
@@ -132,21 +150,21 @@ export default function MissionRules() {
               +{EXP_RATES.newPartnerBonus * 2}
             </span>
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-stone-500">
             สัปดาห์นี้ได้ไปแล้ว 5 คน (เพดาน {EXP_RATES.newPartnerWeeklyCap} คน/สัปดาห์ นับจันทร์–อาทิตย์)
           </p>
         </div>
 
-        <p className="text-[11px] text-slate-500">
+        <p className="text-[11px] text-stone-500">
           ขึ้น Level 2 ต้องสะสม {expForStep(1).toLocaleString()} EXP (ประมาณมาเล่น 2 ครั้ง)
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-bold text-sky-200">
+        <h3 className="text-sm font-bold text-red-200">
           🏅 ระดับเหรียญ — มี {tiers.length} ระดับ ({allBadges.length} เหรียญ)
         </h3>
-        <ul className="flex flex-col divide-y divide-slate-700/60 rounded-lg border border-slate-700 bg-[#0f1622]">
+        <ul className="flex flex-col divide-y divide-[#5a242b]/60 rounded-lg border border-[#5a242b] bg-[#1e0c0f]">
           {tierRows.map((t) => (
             <li key={t.rarity} className="flex items-center gap-3 px-3 py-2.5">
               {/* Same ring shading the coins use, so the tier is recognisable
@@ -166,11 +184,11 @@ export default function MissionRules() {
                 />
               </span>
               <div className="flex min-w-0 flex-col">
-                <span className="text-[13px] font-semibold text-slate-200">
+                <span className="text-[13px] font-semibold text-stone-200">
                   {t.palette.label}{" "}
-                  <span className="text-[11px] font-normal text-slate-500">({t.count} เหรียญ)</span>
+                  <span className="text-[11px] font-normal text-stone-500">({t.count} เหรียญ)</span>
                 </span>
-                <span className="text-[11px] text-slate-400">{t.note}</span>
+                <span className="text-[11px] text-stone-400">{t.note}</span>
               </div>
               <span className="ml-auto shrink-0 text-[13px] font-bold tabular-nums text-emerald-400">
                 +{t.exp}
@@ -178,17 +196,17 @@ export default function MissionRules() {
             </li>
           ))}
         </ul>
-        <p className="text-[11px] text-slate-500">
+        <p className="text-[11px] text-stone-500">
           เก็บครบทุกเหรียญได้ {wholeSetExp.toLocaleString()} EXP · เหรียญเป็นของแถมจากการมาเล่น
           ไม่ใช่ทางลัดข้ามเลเวล
         </p>
       </div>
 
-      <div className="flex flex-col gap-1 border-t border-slate-700 pt-3">
-        <p className="text-[13px] text-slate-300">
-          🗓 เริ่มแล้ววันนี้ — ถึงก่อนงานกีฬาสีประจำปี (ปลายเดือน พ.ย.)
+      <div className="flex flex-col gap-1 border-t border-[#5a242b] pt-3">
+        <p className="text-[13px] text-stone-300">
+          🗓 Season 2 เริ่ม 30 พ.ย. 2569 · วันสิ้นสุดกิจกรรม: ยังไม่มีกำหนด
         </p>
-        <p className="text-[13px] text-sky-300">😄 มาเก็บเลเวลไปด้วยกันนะครับ 🥰</p>
+        <p className="text-[13px] text-red-300">😄 มาเก็บเลเวลไปด้วยกันนะครับ 🥰</p>
       </div>
     </section>
   );

@@ -45,19 +45,19 @@ function shortDate(date: Date): string {
   });
 }
 
-const PANEL = "border-2 border-[#384a63] bg-[#232f42] shadow-[5px_5px_0_rgba(0,0,0,0.35)]";
-const LIST_FRAME = "rounded border border-[#384a63] bg-[#232f42]";
+const PANEL = "border-2 border-[#5a242b] bg-[#331519] shadow-[5px_5px_0_rgba(0,0,0,0.35)]";
+const LIST_FRAME = "rounded border border-[#5a242b] bg-[#331519]";
 
 function Stat({ value, label, color }: { value: string; label: string; color?: string }) {
   return (
-    <div className="flex flex-col items-center gap-1 rounded border border-[#384a63] bg-[#232f42] px-1 py-2.5">
+    <div className="flex flex-col items-center gap-1 rounded border border-[#5a242b] bg-[#331519] px-1 py-2.5">
       <span
         className="font-[family-name:var(--font-pixel-display)] text-[15px]"
-        style={{ color: color ?? "#e2e8f2" }}
+        style={{ color: color ?? "#f2e3e3" }}
       >
         {value}
       </span>
-      <span className="text-[10.5px] text-[#8ba0b8]">{label}</span>
+      <span className="text-[10.5px] text-[#be9595]">{label}</span>
     </div>
   );
 }
@@ -149,13 +149,13 @@ export default async function PlayerProfilePage({
     <div
       className="min-h-full font-[family-name:var(--font-pixel-body)]"
       style={{
-        background: `radial-gradient(ellipse at 50% -10%, ${theme.accentDim}55, #1c2536 55%), repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 3px), #1c2536`,
+        background: `radial-gradient(ellipse at 50% -10%, ${theme.accentDim}55, #241014 55%), repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 3px), #241014`,
       }}
     >
       <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-3.5 pb-10 pt-4">
         <Link
           href="/player"
-          className="flex items-center gap-1.5 self-start text-[13px] font-semibold text-[#8fa3bd] hover:text-white"
+          className="flex items-center gap-1.5 self-start text-[13px] font-semibold text-[#c49a9a] hover:text-white"
         >
           <span className="font-[family-name:var(--font-pixel-display)] text-[10px]">&lt;</span>
           กลับ
@@ -178,14 +178,14 @@ export default async function PlayerProfilePage({
                   className="h-full w-full rounded-full object-cover"
                 />
               ) : (
-                <div className="grid h-full w-full place-items-center rounded-full bg-[#1a2433] text-2xl">
+                <div className="grid h-full w-full place-items-center rounded-full bg-[#1e0c0f] text-2xl">
                   🏸
                 </div>
               )}
             </div>
             <div className="flex min-w-0 flex-col gap-1.5">
-              <h1 className="text-[19px] font-bold break-words text-[#f2f5fa]">{athlete.name}</h1>
-              <span className="self-start rounded border border-[#2c3c50] bg-[#1a2433] px-2.5 py-0.5 text-[11px] text-[#9fb4c9]">
+              <h1 className="text-[19px] font-bold break-words text-[#fbf1f1]">{athlete.name}</h1>
+              <span className="self-start rounded border border-[#4a1d23] bg-[#1e0c0f] px-2.5 py-0.5 text-[11px] text-[#cfa7a7]">
                 มือ {SKILL_LABELS[athlete.skillLevel as SkillLevel] ?? athlete.skillLevel}
               </span>
             </div>
@@ -193,7 +193,7 @@ export default async function PlayerProfilePage({
         </section>
 
         {stats.games === 0 ? (
-          <p className={`pixel-frame p-4 text-[13px] text-[#8095ad] ${PANEL}`}>
+          <p className={`pixel-frame p-4 text-[13px] text-[#b48a8a] ${PANEL}`}>
             ยังไม่มีสถิติ — สถิติจะขึ้นหลังลงเล่นจบเกมแรกครับ
           </p>
         ) : (
@@ -244,20 +244,20 @@ export default async function PlayerProfilePage({
                   >
                     {theme.icon} {level.rank}
                   </span>
-                  <span className="ml-auto flex flex-col items-end gap-0.5 text-xs tabular-nums text-[#9fb4c9]">
+                  <span className="ml-auto flex flex-col items-end gap-0.5 text-xs tabular-nums text-[#cfa7a7]">
                     <span className="flex items-center gap-1.5">
-                      <span className="rounded-sm bg-amber-300 px-1.5 text-[10px] font-bold text-[#0b1c30]">{seasonLabel}</span>
+                      <span className="rounded-sm bg-amber-300 px-1.5 text-[10px] font-bold text-[#2a0d10]">{seasonLabel}</span>
                       {progress.exp.total.toLocaleString()} EXP
                     </span>
                     {multiSeason && (
-                      <span className="text-[10px] text-[#5d7086]">EXP รวม {seasoned.lifetimeExp.toLocaleString()}</span>
+                      <span className="text-[10px] text-[#8a5e5e]">EXP รวม {seasoned.lifetimeExp.toLocaleString()}</span>
                     )}
                   </span>
                 </div>
 
                 <div className="flex flex-col gap-1.5">
                   <div
-                    className="h-3.5 overflow-hidden rounded-sm bg-[#0a1119]"
+                    className="h-3.5 overflow-hidden rounded-sm bg-[#0d0506]"
                     style={{ border: `2px solid ${theme.border}` }}
                   >
                     <div
@@ -269,13 +269,13 @@ export default async function PlayerProfilePage({
                       }}
                     />
                   </div>
-                  <p className="text-[11px] tabular-nums text-[#8095ad]">
+                  <p className="text-[11px] tabular-nums text-[#b48a8a]">
                     อีก {level.toNextLevel.toLocaleString()} EXP ถึง Lv.
                     {level.level + 1}
                   </p>
                 </div>
 
-                <p className="text-[10.5px] text-[#5d7086]">
+                <p className="text-[10.5px] text-[#8a5e5e]">
                   เลเวลนับจากการมาเล่นและลงสนาม — คนละเรื่องกับระดับมือ
                   {multiSeason && " · EXP นับใหม่ทุก Season แต่ Lv. ไม่ลด"}
                 </p>
@@ -284,7 +284,7 @@ export default async function PlayerProfilePage({
 
             <Link
               href={`/player/${id}/history`}
-              className="flex items-center justify-between rounded border border-[#384a63] bg-[#232f42] px-3.5 py-2.5 text-[13px] font-semibold text-[#9fb4c9] hover:border-[#4f9fe6] hover:text-white"
+              className="flex items-center justify-between rounded border border-[#5a242b] bg-[#331519] px-3.5 py-2.5 text-[13px] font-semibold text-[#cfa7a7] hover:border-[#ff4d5e] hover:text-white"
             >
               <span>📜 ประวัติการเก็บแต้ม</span>
               <span className="font-[family-name:var(--font-pixel-display)] text-[10px]">&gt;</span>
@@ -301,7 +301,7 @@ export default async function PlayerProfilePage({
             </section>
 
             <section className="flex flex-col gap-2">
-              <h2 className="text-sm font-bold text-[#e2e8f2]">ผลการเล่น</h2>
+              <h2 className="text-sm font-bold text-[#f2e3e3]">ผลการเล่น</h2>
               <div className="grid grid-cols-3 gap-2">
                 <Stat value={String(stats.wins)} label="ชนะ" color="#6fdc9a" />
                 <Stat value={String(stats.losses)} label="แพ้" />
@@ -311,24 +311,24 @@ export default async function PlayerProfilePage({
 
             {stats.topPartners.length > 0 && (
               <section className="flex flex-col gap-2">
-                <h2 className="text-sm font-bold text-[#e2e8f2]">คู่ที่เล่นด้วย</h2>
-                <p className="text-[12.5px] text-[#8095ad]">เคยจับคู่กับ {stats.partners} คน</p>
+                <h2 className="text-sm font-bold text-[#f2e3e3]">คู่ที่เล่นด้วย</h2>
+                <p className="text-[12.5px] text-[#b48a8a]">เคยจับคู่กับ {stats.partners} คน</p>
                 <ul className={`flex flex-col ${LIST_FRAME}`}>
                   {stats.topPartners.map((p, i) => (
                     <li
                       key={p.id}
-                      className="flex items-center gap-2 border-b border-[#384a63] px-3 py-2.5 text-[13px] text-[#c7d2e0] last:border-b-0"
+                      className="flex items-center gap-2 border-b border-[#5a242b] px-3 py-2.5 text-[13px] text-[#e0c9c9] last:border-b-0"
                     >
-                      <span className="w-[18px] shrink-0 font-[family-name:var(--font-pixel-display)] text-[9px] text-[#54687e]">
+                      <span className="w-[18px] shrink-0 font-[family-name:var(--font-pixel-display)] text-[9px] text-[#7f5555]">
                         #{i + 1}
                       </span>
                       <Link
                         href={`/player/${p.id}`}
-                        className="font-semibold text-[#8fc4ff] hover:underline"
+                        className="font-semibold text-[#ff9aa2] hover:underline"
                       >
                         {p.name}
                       </Link>
-                      <span className="ml-auto text-[#8095ad]">{p.games} เกม</span>
+                      <span className="ml-auto text-[#b48a8a]">{p.games} เกม</span>
                     </li>
                   ))}
                 </ul>
@@ -337,29 +337,29 @@ export default async function PlayerProfilePage({
 
             {(quests.length > 0 || upcoming.length > 0) && (
               <section className="flex flex-col gap-2">
-                <h2 className="text-sm font-bold text-[#e2e8f2]">🎯 เควส</h2>
+                <h2 className="text-sm font-bold text-[#f2e3e3]">🎯 เควส</h2>
                 <div className="flex flex-col gap-2">
                   {quests.map((q) => (
                     <div
                       key={q.id}
                       className="flex items-center gap-3 rounded border px-3 py-2.5"
                       style={{
-                        borderColor: q.progress.completed ? "#6fdc9a" : "#384a63",
-                        background: q.progress.completed ? "rgba(111,220,154,.08)" : "#232f42",
+                        borderColor: q.progress.completed ? "#6fdc9a" : "#5a242b",
+                        background: q.progress.completed ? "rgba(111,220,154,.08)" : "#331519",
                       }}
                     >
                       <span className="text-xl leading-none">{q.icon}</span>
                       <div className="flex min-w-0 flex-col">
-                        <span className="text-[13px] font-semibold text-[#e2e8f2]">{q.title}</span>
+                        <span className="text-[13px] font-semibold text-[#f2e3e3]">{q.title}</span>
                         {q.progress.progressLabel && (
-                          <span className="text-[11px] tabular-nums text-[#8095ad]">
+                          <span className="text-[11px] tabular-nums text-[#b48a8a]">
                             {q.progress.progressLabel}
                           </span>
                         )}
                       </div>
                       <span
                         className="ml-auto shrink-0 text-[12px] font-bold tabular-nums"
-                        style={{ color: q.progress.completed ? "#6fdc9a" : "#54687e" }}
+                        style={{ color: q.progress.completed ? "#6fdc9a" : "#7f5555" }}
                       >
                         {/* A per-day quest pays a multiple, so show what they
                             have actually banked — not the per-day rate. */}
@@ -376,16 +376,16 @@ export default async function PlayerProfilePage({
                     <div
                       key={q.id}
                       className="flex items-center gap-3 rounded border border-dashed px-3 py-2.5"
-                      style={{ borderColor: "#384a63", background: "#1e2839" }}
+                      style={{ borderColor: "#5a242b", background: "#250f13" }}
                     >
                       <span className="text-xl leading-none opacity-70">{q.icon}</span>
                       <div className="flex min-w-0 flex-col">
-                        <span className="text-[13px] font-semibold text-[#c3ccda]">{q.title}</span>
-                        <span className="text-[11px] text-[#8095ad]">
+                        <span className="text-[13px] font-semibold text-[#dcc5c5]">{q.title}</span>
+                        <span className="text-[11px] text-[#b48a8a]">
                           เริ่ม {thaiQuestRange(q.startDate, q.endDate)}
                         </span>
                       </div>
-                      <span className="ml-auto shrink-0 text-[12px] font-bold tabular-nums text-[#54687e]">
+                      <span className="ml-auto shrink-0 text-[12px] font-bold tabular-nums text-[#7f5555]">
                         +{q.expReward}
                         {isPerDayKind(q.kind) && <span className="font-normal">/วัน</span>}
                       </span>
@@ -405,14 +405,14 @@ export default async function PlayerProfilePage({
             {recent.length > 0 && (
               <section className="flex flex-col gap-2">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="text-sm font-bold text-[#e2e8f2]">ประวัติแมตซ์</h2>
-                  <span className="text-[11px] text-[#5d7086]">ล่าสุด {recent.length} เกม</span>
+                  <h2 className="text-sm font-bold text-[#f2e3e3]">ประวัติแมตซ์</h2>
+                  <span className="text-[11px] text-[#8a5e5e]">ล่าสุด {recent.length} เกม</span>
                 </div>
                 <GameHistoryTable rows={historyRows} variant="dark" />
               </section>
             )}
 
-            <p className="text-[11px] text-[#4a5b70]">
+            <p className="text-[11px] text-[#704a4a]">
               มาเล่นครั้งแรก {stats.firstPlayed ? thaiDate(stats.firstPlayed) : "—"} · ครั้งล่าสุด{" "}
               {stats.lastPlayed ? thaiDate(stats.lastPlayed) : "—"}
             </p>
@@ -421,7 +421,7 @@ export default async function PlayerProfilePage({
 
         <RememberMe athleteId={athlete.id} name={athlete.name} />
 
-        <p className="text-[11px] text-[#3c4b5e]">
+        <p className="text-[11px] text-[#5e2a30]">
           นับจากเกมที่เล่นจบแล้วเท่านั้น · &quot;วันที่มาเล่น&quot; นับวันที่ลงสนามจริง
         </p>
       </main>

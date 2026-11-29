@@ -1,4 +1,4 @@
-import { type CostAttendee, type CostRow } from "@/lib/costing";
+import { couponLabel, parseCoupon, type CostAttendee, type CostRow } from "@/lib/costing";
 import { type Cell } from "@/lib/xlsx";
 
 /**
@@ -22,6 +22,7 @@ export interface CostSignUpLike {
   checkedInAt: Date | null;
   checkedOutAt: Date | null;
   paidAt: Date | null;
+  coupon?: string | null;
   matchSlots: { matchId: string; match: { finishedAt: Date | null } }[];
 }
 
@@ -35,6 +36,7 @@ export function costAttendees(signUps: CostSignUpLike[]): CostAttendee[] {
     noShow: s.checkedInAt == null && s.checkedOutAt == null,
     onCourt: s.matchSlots.some((ms) => ms.match.finishedAt == null),
     paid: s.paidAt != null,
+    coupon: parseCoupon(s.coupon),
   }));
 }
 
@@ -83,8 +85,13 @@ export interface ExportRow {
 export function toExportRows(rows: CostRow[]): ExportRow[] {
   return rows.map((r) => ({
     // Tagged on the name too, so it shows on the PNG (which has no checkout
-    // column) as well as in the Excel.
-    name: r.noShow ? `${r.name} (ไม่มา)` : r.name,
+    // column) as well as in the Excel. A coupon is tagged the same way, so a
+    // 0 or 47 under ค่าสนาม explains itself.
+    name: r.noShow
+      ? `${r.name} (ไม่มา)`
+      : r.coupon
+        ? `${r.name} (คูปอง${couponLabel(r.coupon)})`
+        : r.name,
     slot: r.slot,
     out: r.noShow ? "ไม่มา" : r.out ? timeLabel(r.out) : "ยังเล่นอยู่",
     games: r.games,

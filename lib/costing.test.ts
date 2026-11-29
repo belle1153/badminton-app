@@ -5,6 +5,8 @@ import {
   sessionFees,
   sessionPrices,
   NO_SHOW_FEE,
+  entryAfterCoupon,
+  parseCoupon,
   type CostAttendee,
 } from "./costing";
 
@@ -83,6 +85,38 @@ describe("buildCostRows", () => {
     const by = Object.fromEntries(rows.map((r) => [r.name, r]));
     expect(by.a.onCourt).toBe(true);
     expect(by.b.onCourt).toBe(false);
+  });
+});
+
+describe("coupons", () => {
+  it("free = no entry fee, half = 47 of 95 (rounded down); the game fee stays", () => {
+    const { rows } = buildCostRows(
+      [A("free", 2, { coupon: "FREE_ENTRY" }), A("half", 2, { coupon: "HALF_ENTRY" }), A("none", 2)],
+      ENTRY,
+      GAME
+    );
+    const by = Object.fromEntries(rows.map((r) => [r.name, r]));
+    expect(by.free).toMatchObject({ entryBaht: 0, gameBaht: 50, totalBaht: 50, coupon: "FREE_ENTRY" });
+    expect(by.half).toMatchObject({ entryBaht: 47, gameBaht: 50, totalBaht: 97, coupon: "HALF_ENTRY" });
+    expect(by.none).toMatchObject({ entryBaht: 95, totalBaht: 145, coupon: null });
+  });
+
+  it("never discounts a no-show's fine", () => {
+    const { rows } = buildCostRows([A("gone", 0, { noShow: true, coupon: "FREE_ENTRY" })], ENTRY, GAME);
+    expect(rows[0]).toMatchObject({ totalBaht: NO_SHOW_FEE, coupon: null });
+  });
+
+  it("follows the club's entry fee if it changes", () => {
+    expect(entryAfterCoupon(100, "HALF_ENTRY")).toBe(50);
+    expect(entryAfterCoupon(100, "FREE_ENTRY")).toBe(0);
+    expect(entryAfterCoupon(100, null)).toBe(100);
+  });
+
+  it("only accepts the two coupon ids", () => {
+    expect(parseCoupon("FREE_ENTRY")).toBe("FREE_ENTRY");
+    expect(parseCoupon("HALF_ENTRY")).toBe("HALF_ENTRY");
+    expect(parseCoupon("50")).toBeNull();
+    expect(parseCoupon(null)).toBeNull();
   });
 });
 

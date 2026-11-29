@@ -77,10 +77,16 @@ const row = (over: Partial<CostRow>): CostRow => ({
   noShow: false,
   onCourt: false,
   paid: false,
+  coupon: null,
   ...over,
 });
 
 describe("toExportRows", () => {
+  it("tags a coupon in the name so a reduced ค่าสนาม explains itself", () => {
+    expect(toExportRows([row({ coupon: "FREE_ENTRY", entryBaht: 0 })])[0].name).toBe("Alex (คูปองฟรีค่าสนาม)");
+    expect(toExportRows([row({ coupon: "HALF_ENTRY", entryBaht: 47 })])[0].name).toBe("Alex (คูปองลด 50% ค่าสนาม)");
+  });
+
   it("tags a no-show in the name and the checkout column", () => {
     const [r] = toExportRows([row({ noShow: true })]);
     expect(r.name).toBe("Alex (ไม่มา)");

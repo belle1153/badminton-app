@@ -59,6 +59,7 @@ export default async function SessionCostPage({
     live: r.live,
     noShow: r.noShow,
     paid: r.paid,
+    coupon: r.coupon,
     payBlock: paidBlockMessage({ ...r, checkedOutAt: r.out }),
   }));
 
@@ -70,7 +71,8 @@ export default async function SessionCostPage({
         <h2 className="font-semibold">สรุปรายคน (วันนี้)</h2>
         <p className="text-xs text-gray-400">
           แต่ละคน = ค่าสนาม {entryFee}฿ + ค่าลูก (เกมละ {gameFee}฿ × จำนวนเกมที่เล่นจบ) · คนไม่มา
-          ปรับ 100฿ · ติ๊ก &quot;จ่ายแล้ว&quot; เมื่อเก็บเงินหน้างาน (ต้องจบเกมในสนามและเช็คเอาท์ก่อน)
+          ปรับ 100฿ · คูปองเลือกใต้ชื่อ: ฟรีค่าสนาม หรือลด 50% ({Math.floor(entryFee / 2)}฿) ·
+          ติ๊ก &quot;จ่ายแล้ว&quot; เมื่อเก็บเงินหน้างาน (ต้องจบเกมในสนามและเช็คเอาท์ก่อน)
           คนที่ยังไม่ติ๊กจะขึ้นยอดค้างในไลน์
         </p>
 

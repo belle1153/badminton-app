@@ -138,6 +138,7 @@ export default async function SessionMatchPage({
       name: s.name,
       skillLevel: s.skillLevel as SkillLevel,
       busyCourt: busyCourtBySignUp.get(s.id) ?? null,
+      partnerId: s.fixedPartnerId,
     }))
     // Free (not mid-game) players first, then A-Z — easy to pick from when
     // editing a คู่เตรียม.

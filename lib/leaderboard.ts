@@ -66,7 +66,8 @@ export function rankPlayers<T extends RankableRow>(rows: T[]): (T & { rank: numb
 async function loadRoster(now: Date) {
   const [signUps, clubDays, athletes, questExp] = await Promise.all([
     prisma.signUp.findMany({
-      where: { athleteId: { not: null }, status: { not: "WITHDRAWN" } },
+      // Withdrawn rows too: they carry the Season 2 withdrawal penalty.
+      where: { athleteId: { not: null } },
       select: { athleteId: true, ...PROGRESS_SIGNUP_SELECT },
     }),
     loadClubPlayDays(),

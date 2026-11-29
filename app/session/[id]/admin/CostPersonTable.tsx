@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { COUPONS, type Coupon } from "@/lib/costing";
 
 export interface CostTableRow {
   id: string;
@@ -16,6 +17,8 @@ export interface CostTableRow {
   live: boolean;
   noShow: boolean;
   paid: boolean;
+  /** Entry-fee coupon (always null for a no-show). */
+  coupon: Coupon | null;
   /** Popup text when this bill can't be ticked yet (still playing / not
    *  checked out), else null — see paidBlockMessage. */
   payBlock: string | null;
@@ -39,6 +42,24 @@ export default function CostPersonTable({
   const [paidOverlay, setPaidOverlay] = useState<Map<string, boolean>>(new Map());
 
   const isPaid = (r: CostTableRow) => paidOverlay.get(r.id) ?? r.paid;
+
+  async function setCoupon(row: CostTableRow, coupon: Coupon | null) {
+    setPending(row.id);
+    try {
+      const res = await fetch(`/api/sessions/${sessionId}/signup/${row.id}/coupon`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ coupon }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error ?? "เปลี่ยนคูปองไม่สำเร็จ");
+      }
+      router.refresh();
+    } finally {
+      setPending(null);
+    }
+  }
 
   async function togglePaid(row: CostTableRow, paid: boolean) {
     const id = row.id;
@@ -110,7 +131,32 @@ export default function CostPersonTable({
                   key={r.id}
                   className={`border-b border-gray-50 ${r.noShow ? "text-gray-400" : ""} ${paid ? "bg-green-50/60" : ""}`}
                 >
-                  <td className="px-2 py-1.5">{r.name}</td>
+                  <td className="px-2 py-1.5">
+                    {r.name}
+                    {/* No coupon for a no-show: their fine isn't discounted. Locked
+                        once paid, so a collected amount can't change. */}
+                    {!r.noShow && (
+                      <select
+                        value={r.coupon ?? ""}
+                        disabled={pending === r.id || paid}
+                        onChange={(e) => setCoupon(r, (e.target.value || null) as Coupon | null)}
+                        title={paid ? "ติ๊กจ่ายแล้ว — เอาติ๊กออกก่อนถึงจะเปลี่ยนคูปองได้" : "คูปองส่วนลดค่าสนาม"}
+                        aria-label={`คูปองของ ${r.name}`}
+                        className={`mt-0.5 block max-w-[9.5rem] rounded border px-1 py-0.5 text-[11px] disabled:opacity-60 ${
+                          r.coupon
+                            ? "border-violet-300 bg-violet-50 text-violet-700 font-medium"
+                            : "border-gray-200 bg-white text-gray-400"
+                        }`}
+                      >
+                        <option value="">🎟️ ไม่มีคูปอง</option>
+                        {COUPONS.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            🎟️ {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </td>
                   <td className="px-2 py-1.5 text-gray-500">{r.noShow ? "—" : r.slot}</td>
                   <td className="px-2 py-1.5 text-gray-500">
                     {r.noShow ? (
@@ -120,7 +166,9 @@ export default function CostPersonTable({
                     )}
                   </td>
                   <td className="px-2 py-1.5 text-right">{r.games}</td>
-                  <td className="px-2 py-1.5 text-right">{r.entryBaht || "—"}</td>
+                  <td className={`px-2 py-1.5 text-right ${r.coupon ? "text-violet-700 font-medium" : ""}`}>
+                    {r.coupon ? r.entryBaht : r.entryBaht || "—"}
+                  </td>
                   <td className="px-2 py-1.5 text-right">
                     {r.gameBaht}
                     {r.live && <span className="text-[10px] text-amber-500"> *</span>}

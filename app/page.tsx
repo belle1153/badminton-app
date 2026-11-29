@@ -54,56 +54,6 @@ export default async function Home() {
       </h1>
 
       <div className="flex flex-col gap-4">
-        {/* TUA TUENG GAMES, first on the page: a link once the admin publishes the
-            event; until then a teaser players can see but not open (admins can, to test). */}
-        {games?.published ? (
-          <Link
-            href={`/games/${games.id}`}
-            className="rounded-2xl border-2 border-amber-300 bg-[#0b1c30] p-4 flex flex-col items-center gap-2 text-center shadow-[0_0_16px_rgba(255,207,77,0.3)] hover:border-amber-200 transition"
-          >
-            <Image
-              src="/games-logo-2026.webp"
-              alt={games?.name ?? "TUA TUENG GAMES"}
-              width={1000}
-              height={646}
-              priority
-              className="w-full max-w-md h-auto"
-            />
-            <span className="text-sm text-slate-300">ตารางแข่ง ผล และตารางคะแนนทีม</span>
-          </Link>
-        ) : games && adminPreview ? (
-          <Link
-            href={`/games/${games.id}`}
-            className="rounded-2xl border-2 border-dashed border-amber-300 bg-[#0b1c30] p-4 flex flex-col items-center gap-2 text-center hover:border-amber-200 transition"
-          >
-            <Image
-              src="/games-logo-2026.webp"
-              alt={games?.name ?? "TUA TUENG GAMES"}
-              width={1000}
-              height={646}
-              priority
-              className="w-full max-w-md h-auto"
-            />
-            <span className="rounded-full bg-amber-300 px-3 py-0.5 text-xs font-bold text-[#0b1c30]">Coming soon</span>
-            <span className="text-xs text-amber-300">แอดมินกดเข้าดูได้ · ผู้เล่นยังกดไม่ได้</span>
-          </Link>
-        ) : (
-          <div
-            aria-disabled="true"
-            className="rounded-2xl border-2 border-dashed border-slate-500 bg-[#0b1c30] p-4 flex flex-col items-center gap-2 text-center"
-          >
-            <Image
-              src="/games-logo-2026.webp"
-              alt={games?.name ?? "TUA TUENG GAMES"}
-              width={1000}
-              height={646}
-              priority
-              className="w-full max-w-md h-auto"
-            />
-            <span className="rounded-full bg-amber-300 px-3 py-0.5 text-xs font-bold text-[#0b1c30]">Coming soon</span>
-          </div>
-        )}
-
         {/* Signing up is what people come here to do — give it the whole row. */}
         <Link
           href="/register"
@@ -137,11 +87,11 @@ export default async function Home() {
           <MyStatsCard />
           <Link
             href="/leaderboard"
-            className="rounded-2xl border-2 border-sky-400 bg-[#141d2b] p-6 flex flex-col items-center gap-1.5 text-center shadow-[0_0_16px_rgba(79,159,230,0.35)] hover:border-sky-300 hover:shadow-[0_0_22px_rgba(79,159,230,0.55)] transition"
+            className="rounded-2xl border-2 border-red-500 bg-[#1a0b0e] p-6 flex flex-col items-center gap-1.5 text-center shadow-[0_0_16px_rgba(220,38,38,0.4)] hover:border-red-400 hover:shadow-[0_0_22px_rgba(220,38,38,0.6)] transition"
           >
             <span className="text-4xl">🏆</span>
-            <span className="font-bold text-lg text-sky-300">อันดับโคตรตึง!</span>
-            <span className="text-xs text-slate-400">อันดับทุกคนในก๊วน</span>
+            <span className="font-bold text-lg text-red-300">อันดับโคตรตึง!</span>
+            <span className="text-xs text-stone-400">อันดับทุกคนในก๊วน</span>
           </Link>
         </div>
 
@@ -157,6 +107,52 @@ export default async function Home() {
           </Link>
         )}
 
+        {/* TUA TUENG GAMES, last in the menu (moved down 2026-11-29): a link once the admin publishes the
+            event; until then a teaser players can see but not open (admins can, to test). */}
+        {games?.published ? (
+          <Link
+            href={`/games/${games.id}`}
+            className="rounded-2xl border-2 border-amber-300 bg-[#0b1c30] p-4 flex flex-col items-center gap-2 text-center shadow-[0_0_16px_rgba(255,207,77,0.3)] hover:border-amber-200 transition"
+          >
+            <Image
+              src="/games-logo-2026.webp"
+              alt={games?.name ?? "TUA TUENG GAMES"}
+              width={1000}
+              height={646}
+              className="w-full max-w-md h-auto"
+            />
+            <span className="text-sm text-slate-300">ตารางแข่ง ผล และตารางคะแนนทีม</span>
+          </Link>
+        ) : games && adminPreview ? (
+          <Link
+            href={`/games/${games.id}`}
+            className="rounded-2xl border-2 border-dashed border-amber-300 bg-[#0b1c30] p-4 flex flex-col items-center gap-2 text-center hover:border-amber-200 transition"
+          >
+            <Image
+              src="/games-logo-2026.webp"
+              alt={games?.name ?? "TUA TUENG GAMES"}
+              width={1000}
+              height={646}
+              className="w-full max-w-md h-auto"
+            />
+            <span className="rounded-full bg-amber-300 px-3 py-0.5 text-xs font-bold text-[#0b1c30]">Coming soon</span>
+            <span className="text-xs text-amber-300">แอดมินกดเข้าดูได้ · ผู้เล่นยังกดไม่ได้</span>
+          </Link>
+        ) : (
+          <div
+            aria-disabled="true"
+            className="rounded-2xl border-2 border-dashed border-slate-500 bg-[#0b1c30] p-4 flex flex-col items-center gap-2 text-center"
+          >
+            <Image
+              src="/games-logo-2026.webp"
+              alt={games?.name ?? "TUA TUENG GAMES"}
+              width={1000}
+              height={646}
+              className="w-full max-w-md h-auto"
+            />
+            <span className="rounded-full bg-amber-300 px-3 py-0.5 text-xs font-bold text-[#0b1c30]">Coming soon</span>
+          </div>
+        )}
       </div>
 
       <AnnouncementCarousel items={announcements} />

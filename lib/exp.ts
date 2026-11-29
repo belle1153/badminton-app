@@ -18,6 +18,10 @@ export interface ExpBreakdown {
   newPartnerBonus: number;
   /** EXP from earned achievements — see RARITY_EXP in achievementRarity.ts. */
   badges: number;
+  /** Season 2 on: bills paid before midnight of the play day. */
+  onTimePay: number;
+  /** Season 2 on: play days withdrawn from — zero or negative. */
+  withdrawPenalty: number;
 }
 
 /** One play-day's EXP, split by source — for the player's points-history page. */
@@ -30,7 +34,23 @@ export interface DayExp {
   winsExp: number;
   streakBonus: number;
   newPartnerBonus: number;
+  /** Season 2 on: this day's bill was paid before midnight. */
+  onTimePay: number;
+  /** Season 2 on: withdrew from this day — zero or negative. A withdrawn day
+   *  has a row of its own even though nothing was played. */
+  withdrawPenalty: number;
   total: number;
+}
+
+/**
+ * A per-day EXP change that isn't about playing: Season 2's bill and
+ * withdrawal rules. Worked out from sign-ups by buildPlayerProgress.
+ */
+export interface DayAdjustment {
+  date: Date;
+  onTimePay: number;
+  /** Zero or negative. */
+  withdrawPenalty: number;
 }
 
 /**
@@ -52,6 +72,10 @@ export const EXP_RATES = {
   newPartnerDailyCap: 3,
   /** …and only this many across a whole week, Monday to Sunday. */
   newPartnerWeeklyCap: 6,
+  /** Season 2 on: taken off for each play day the player withdrew from. */
+  withdrawPenalty: 100,
+  /** Season 2 on: each bill paid before midnight of the play day. */
+  onTimePay: 50,
 } as const;
 
 const PER_DAY = EXP_RATES.perDay;
@@ -98,7 +122,11 @@ function weekStartKey(date: Date): string {
  * new-partner caps are stateful across days). `computeExp` is just the sum of
  * these plus badges, so the history page and the totals can never disagree.
  */
-export function expByDay(days: DayPlayed[], clubPlayDates: Date[]): DayExp[] {
+export function expByDay(
+  days: DayPlayed[],
+  clubPlayDates: Date[],
+  adjustments: DayAdjustment[] = []
+): DayExp[] {
   const streaks = computeStreaks(
     days.map((d) => d.date),
     clubPlayDates
@@ -107,7 +135,7 @@ export function expByDay(days: DayPlayed[], clubPlayDates: Date[]): DayExp[] {
   /** week-start key -> new partners already paid for that week. */
   const newPartnersByWeek = new Map<string, number>();
 
-  return days.map((day, i) => {
+  const played = days.map((day, i): DayExp => {
     const attendance = PER_DAY;
     const gamesExp = day.games * PER_GAME;
     const winsExp = day.wins * PER_WIN;
@@ -145,15 +173,47 @@ export function expByDay(days: DayPlayed[], clubPlayDates: Date[]): DayExp[] {
       winsExp,
       streakBonus,
       newPartnerBonus,
+      onTimePay: 0,
+      withdrawPenalty: 0,
       total: attendance + gamesExp + winsExp + streakBonus + newPartnerBonus,
     };
   });
+  if (adjustments.length === 0) return played;
+
+  // Fold the bill/withdrawal changes into their day, adding a day for one with
+  // no game (a withdrawal, or a bill paid with nothing played).
+  const byDate = new Map(played.map((d) => [d.date.toISOString().slice(0, 10), d]));
+  for (const a of adjustments) {
+    const key = a.date.toISOString().slice(0, 10);
+    let d = byDate.get(key);
+    if (!d) {
+      d = {
+        date: a.date,
+        games: 0,
+        wins: 0,
+        attendance: 0,
+        gamesExp: 0,
+        winsExp: 0,
+        streakBonus: 0,
+        newPartnerBonus: 0,
+        onTimePay: 0,
+        withdrawPenalty: 0,
+        total: 0,
+      };
+      byDate.set(key, d);
+    }
+    d.onTimePay += a.onTimePay;
+    d.withdrawPenalty += a.withdrawPenalty;
+    d.total += a.onTimePay + a.withdrawPenalty;
+  }
+  return [...byDate.values()].sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
 export function computeExp(
   days: DayPlayed[],
   clubPlayDates: Date[],
-  badgeExp = 0
+  badgeExp = 0,
+  adjustments: DayAdjustment[] = []
 ): ExpBreakdown {
   const b: ExpBreakdown = {
     total: 0,
@@ -163,16 +223,32 @@ export function computeExp(
     streakBonus: 0,
     newPartnerBonus: 0,
     badges: badgeExp,
+    onTimePay: 0,
+    withdrawPenalty: 0,
   };
 
-  for (const d of expByDay(days, clubPlayDates)) {
+  for (const d of expByDay(days, clubPlayDates, adjustments)) {
     b.attendance += d.attendance;
     b.games += d.gamesExp;
     b.wins += d.winsExp;
     b.streakBonus += d.streakBonus;
     b.newPartnerBonus += d.newPartnerBonus;
+    b.onTimePay += d.onTimePay;
+    b.withdrawPenalty += d.withdrawPenalty;
   }
 
-  b.total = b.attendance + b.games + b.wins + b.streakBonus + b.newPartnerBonus + b.badges;
+  // A season never goes below 0: withdrawals cost this season's EXP, never
+  // Level earned in an earlier one (Level is the sum of every season).
+  b.total = Math.max(
+    0,
+    b.attendance +
+      b.games +
+      b.wins +
+      b.streakBonus +
+      b.newPartnerBonus +
+      b.badges +
+      b.onTimePay +
+      b.withdrawPenalty
+  );
   return b;
 }

@@ -19,6 +19,8 @@ export interface Candidate {
   name: string;
   skillLevel: SkillLevel;
   busyCourt: number | null; // court number if currently mid-game, else null
+  /** คู่ซ้อมแข่ง (fixed partner) sign-up id, if paired for the day. */
+  partnerId?: string | null;
 }
 
 export interface PersistedPending {
@@ -416,6 +418,31 @@ function ManualPendingPairForm({
   const [picks, setPicks] = useState<string[]>(["", "", "", ""]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  /** "A + B" note after a คู่ซ้อม partner was filled in automatically. */
+  const [autoNote, setAutoNote] = useState<string | null>(null);
+
+  /**
+   * Picking someone with a คู่ซ้อมแข่ง partner puts the partner straight into
+   * the teammate slot (1↔2 of the same side) — they're locked together for the
+   * day, so the admin shouldn't have to find the second name. If the partner
+   * was already picked elsewhere, they move over.
+   */
+  function pick(i: number, id: string) {
+    const next = [...picks];
+    next[i] = id;
+    const me = candidates.find((c) => c.id === id);
+    const partner = me?.partnerId ? candidates.find((c) => c.id === me.partnerId) : undefined;
+    if (partner) {
+      const mate = i ^ 1;
+      const was = next.indexOf(partner.id);
+      if (was !== -1 && was !== mate) next[was] = "";
+      next[mate] = partner.id;
+      setAutoNote(`🔗 ${me!.name} กับ ${partner.name} เป็นคู่ซ้อม — ใส่ ${partner.name} เป็นคู่ให้แล้ว`);
+    } else {
+      setAutoNote(null);
+    }
+    setPicks(next);
+  }
 
   const chosen = new Set(picks.filter(Boolean));
   const ready = picks.every(Boolean) && chosen.size === 4;
@@ -445,6 +472,7 @@ function ManualPendingPairForm({
         ok: true,
       });
       setPicks(["", "", "", ""]);
+      setAutoNote(null);
       router.refresh();
     } finally {
       setLoading(false);
@@ -457,11 +485,7 @@ function ManualPendingPairForm({
         {label}
         <select
           value={picks[i]}
-          onChange={(e) => {
-            const next = [...picks];
-            next[i] = e.target.value;
-            setPicks(next);
-          }}
+          onChange={(e) => pick(i, e.target.value)}
           className="input py-1.5 text-sm"
         >
           <option value="">เลือกผู้เล่น...</option>
@@ -471,6 +495,7 @@ function ManualPendingPairForm({
               <option key={p.id} value={p.id}>
                 {p.name} ({SKILL_LABELS[p.skillLevel]})
                 {p.busyCourt ? ` — เล่นอยู่ สนาม ${p.busyCourt}` : ""}
+                {p.partnerId ? " 🔗" : ""}
               </option>
             ))}
         </select>
@@ -501,6 +526,7 @@ function ManualPendingPairForm({
               {playerSelect(3, "คนที่ 2")}
             </div>
           </div>
+          {autoNote && <p className="ui-msg text-xs text-violet-700">{autoNote}</p>}
           <RepeatWarning
             team1={picked1}
             team2={picked2}

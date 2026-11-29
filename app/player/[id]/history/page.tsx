@@ -17,7 +17,10 @@ export const dynamic = "force-dynamic";
  */
 
 const PANEL =
-  "border-2 border-[#384a63] bg-[#232f42] shadow-[5px_5px_0_rgba(0,0,0,0.35)]";
+  "border-2 border-[#5a242b] bg-[#331519] shadow-[5px_5px_0_rgba(0,0,0,0.35)]";
+
+/** "+150" / "−100" — Season 2's withdrawal penalty makes negatives possible. */
+const signed = (n: number) => `${n < 0 ? "−" : "+"}${Math.abs(n).toLocaleString()}`;
 
 /** Session dates are stored at UTC midnight of the intended local date. */
 function thaiDate(date: Date): string {
@@ -71,7 +74,9 @@ export default async function PointsHistoryPage({
     { label: "จับคู่คนใหม่", value: exp.newPartnerBonus },
     { label: "เหรียญที่ปลดล็อก", value: badgeExp },
     { label: "เควสสำเร็จ", value: qExp },
-  ].filter((s) => s.value > 0);
+    { label: `จ่ายเงินก่อนเที่ยงคืน (ครั้งละ ${EXP_RATES.onTimePay})`, value: exp.onTimePay },
+    { label: `ถอนชื่อ (ครั้งละ ${EXP_RATES.withdrawPenalty})`, value: exp.withdrawPenalty },
+  ].filter((s) => s.value !== 0);
 
   // Newest day first, each tagged with its season for the dividers.
   const days = seasoned.seasons
@@ -85,13 +90,13 @@ export default async function PointsHistoryPage({
       className="min-h-full font-[family-name:var(--font-pixel-body)]"
       style={{
         background:
-          "radial-gradient(ellipse at 50% -10%, #23324755, #1c2536 55%), repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 3px), #1c2536",
+          "radial-gradient(ellipse at 50% -10%, #9b1b2a55, #241014 55%), repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 3px), #241014",
       }}
     >
       <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-3.5 pb-10 pt-4">
         <Link
           href={`/player/${id}`}
-          className="flex items-center gap-1.5 self-start text-[13px] font-semibold text-[#8fa3bd] hover:text-white"
+          className="flex items-center gap-1.5 self-start text-[13px] font-semibold text-[#c49a9a] hover:text-white"
         >
           <span className="font-[family-name:var(--font-pixel-display)] text-[10px]">
             &lt;
@@ -100,20 +105,20 @@ export default async function PointsHistoryPage({
         </Link>
 
         <section className={`pixel-frame flex flex-col gap-1 p-4 ${PANEL}`}>
-          <h1 className="text-[17px] font-bold text-[#f2f5fa]">
+          <h1 className="text-[17px] font-bold text-[#fbf1f1]">
             📜 ประวัติการเก็บแต้ม
           </h1>
-          <p className="text-[12.5px] text-[#8095ad]">{athlete.name}</p>
+          <p className="text-[12.5px] text-[#b48a8a]">{athlete.name}</p>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="font-[family-name:var(--font-pixel-display)] text-[22px] text-[#6fdc9a]">
               {exp.total.toLocaleString()}
             </span>
-            <span className="text-[12px] text-[#8095ad]">
+            <span className="text-[12px] text-[#b48a8a]">
               {multiSeason ? `EXP ${seasonLabel}` : "EXP รวม"}
             </span>
           </div>
           {multiSeason && (
-            <span className="text-[11px] tabular-nums text-[#5d7086]">
+            <span className="text-[11px] tabular-nums text-[#8a5e5e]">
               EXP รวมทุก Season {seasoned.lifetimeExp.toLocaleString()} · Lv.
               {seasoned.level.level}
             </span>
@@ -121,29 +126,31 @@ export default async function PointsHistoryPage({
         </section>
 
         {seasoned.lifetimeExp === 0 ? (
-          <p className={`pixel-frame p-4 text-[13px] text-[#8095ad] ${PANEL}`}>
+          <p className={`pixel-frame p-4 text-[13px] text-[#b48a8a] ${PANEL}`}>
             ยังไม่มีแต้ม — เริ่มเก็บได้หลังลงเล่นจบเกมแรกครับ
           </p>
         ) : (
           <>
             <section className="flex flex-col gap-2">
-              <h2 className="text-sm font-bold text-[#e2e8f2]">
+              <h2 className="text-sm font-bold text-[#f2e3e3]">
                 ที่มาของ EXP{multiSeason ? ` · ${seasonLabel}` : ""}
               </h2>
               {sources.length === 0 && (
-                <p className="text-[12px] text-[#8095ad]">
+                <p className="text-[12px] text-[#b48a8a]">
                   {seasonLabel} ยังไม่มีแต้ม — เริ่มเก็บใหม่ได้เลยครับ
                 </p>
               )}
-              <ul className="flex flex-col rounded border border-[#384a63] bg-[#232f42]">
+              <ul className="flex flex-col rounded border border-[#5a242b] bg-[#331519]">
                 {sources.map((s) => (
                   <li
                     key={s.label}
-                    className="flex items-center gap-2 border-b border-[#384a63] px-3 py-2 text-[13px] text-[#c7d2e0] last:border-b-0"
+                    className="flex items-center gap-2 border-b border-[#5a242b] px-3 py-2 text-[13px] text-[#e0c9c9] last:border-b-0"
                   >
                     <span>{s.label}</span>
-                    <span className="ml-auto tabular-nums font-semibold text-[#6fdc9a]">
-                      +{s.value.toLocaleString()}
+                    <span
+                      className={`ml-auto tabular-nums font-semibold ${s.value < 0 ? "text-[#ff8a8a]" : "text-[#6fdc9a]"}`}
+                    >
+                      {signed(s.value)}
                     </span>
                   </li>
                 ))}
@@ -152,14 +159,14 @@ export default async function PointsHistoryPage({
 
             {completedQuests.length > 0 && (
               <section className="flex flex-col gap-2">
-                <h2 className="text-sm font-bold text-[#e2e8f2]">
+                <h2 className="text-sm font-bold text-[#f2e3e3]">
                   🎯 เควสที่ทำสำเร็จ
                 </h2>
-                <ul className="flex flex-col rounded border border-[#384a63] bg-[#232f42]">
+                <ul className="flex flex-col rounded border border-[#5a242b] bg-[#331519]">
                   {completedQuests.map((q) => (
                     <li
                       key={q.id}
-                      className="flex items-center gap-2.5 border-b border-[#384a63] px-3 py-2.5 text-[13px] text-[#c7d2e0] last:border-b-0"
+                      className="flex items-center gap-2.5 border-b border-[#5a242b] px-3 py-2.5 text-[13px] text-[#e0c9c9] last:border-b-0"
                     >
                       <span className="text-lg leading-none">{q.icon}</span>
                       <div className="flex min-w-0 flex-col">
@@ -167,7 +174,7 @@ export default async function PointsHistoryPage({
                         {/* Per-day quests: show the working, so "+400" reads as
                             two nights rather than an unexplained number. */}
                         {isPerDayKind(q.kind) && (
-                          <span className="text-[11px] text-[#8095ad]">
+                          <span className="text-[11px] text-[#b48a8a]">
                             {q.progress.progressLabel} × {q.expReward}
                           </span>
                         )}
@@ -185,9 +192,9 @@ export default async function PointsHistoryPage({
             )}
 
             <section className="flex flex-col gap-2">
-              <h2 className="text-sm font-bold text-[#e2e8f2]">รายวัน</h2>
-              <p className="-mt-1 text-[11px] text-[#8095ad]">
-                แต้มที่ได้แต่ละวันที่มาเล่น · ใหม่สุดอยู่บน
+              <h2 className="text-sm font-bold text-[#f2e3e3]">รายวัน</h2>
+              <p className="-mt-1 text-[11px] text-[#b48a8a]">
+                แต้มแต่ละวัน (มาเล่น จ่ายเงิน ถอนชื่อ) · ใหม่สุดอยู่บน
               </p>
               <ul className="flex flex-col gap-2">
                 {days.map((d, i) => {
@@ -197,7 +204,9 @@ export default async function PointsHistoryPage({
                     { label: `ชนะ ${d.wins}`, v: d.winsExp },
                     { label: "ต่อเนื่อง", v: d.streakBonus },
                     { label: "คู่ใหม่", v: d.newPartnerBonus },
-                  ].filter((p) => p.v > 0);
+                    { label: "จ่ายตรงเวลา", v: d.onTimePay },
+                    { label: "ถอนชื่อ", v: d.withdrawPenalty },
+                  ].filter((p) => p.v !== 0);
                   const divider =
                     multiSeason &&
                     (i === 0 || days[i - 1].seasonLabel !== d.seasonLabel);
@@ -211,24 +220,28 @@ export default async function PointsHistoryPage({
                           — {d.seasonLabel} —
                         </span>
                       )}
-                      <div className="flex flex-col gap-1.5 rounded border border-[#384a63] bg-[#232f42] px-3 py-2.5">
+                      <div className="flex flex-col gap-1.5 rounded border border-[#5a242b] bg-[#331519] px-3 py-2.5">
                         <div className="flex items-baseline gap-2">
-                          <span className="text-[13px] font-semibold text-[#e2e8f2]">
+                          <span className="text-[13px] font-semibold text-[#f2e3e3]">
                             {thaiDate(d.date)}
                           </span>
-                          <span className="ml-auto font-[family-name:var(--font-pixel-display)] text-[13px] text-[#6fdc9a]">
-                            +{d.total.toLocaleString()}
+                          <span
+                            className={`ml-auto font-[family-name:var(--font-pixel-display)] text-[13px] ${d.total < 0 ? "text-[#ff8a8a]" : "text-[#6fdc9a]"}`}
+                          >
+                            {signed(d.total)}
                           </span>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {parts.map((p) => (
                             <span
                               key={p.label}
-                              className="rounded-full bg-[#1a2433] px-2 py-0.5 text-[10.5px] text-[#9fb4c9]"
+                              className="rounded-full bg-[#1e0c0f] px-2 py-0.5 text-[10.5px] text-[#cfa7a7]"
                             >
                               {p.label}{" "}
-                              <span className="tabular-nums text-[#6fdc9a]">
-                                +{p.v}
+                              <span
+                                className={`tabular-nums ${p.v < 0 ? "text-[#ff8a8a]" : "text-[#6fdc9a]"}`}
+                              >
+                                {signed(p.v)}
                               </span>
                             </span>
                           ))}
@@ -240,7 +253,7 @@ export default async function PointsHistoryPage({
               </ul>
             </section>
 
-            <p className="text-[11px] text-[#4a5b70]">
+            <p className="text-[11px] text-[#704a4a]">
               คิดใหม่ทุกครั้งจากประวัติจริง — ถ้าแอดมินแก้ผลเกมย้อนหลัง แต้มตรงนี้จะอัปเดตตาม
             </p>
           </>

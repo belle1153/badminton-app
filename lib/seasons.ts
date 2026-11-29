@@ -17,14 +17,24 @@ export interface Season {
   start: Date | null;
   /** Exclusive; null = still running. */
   end: Date | null;
+  /** Season 2 on: −100 EXP per play day withdrawn from, +50 per bill paid
+   *  before midnight of the play day (see EXP_RATES). Season 1 never had them,
+   *  so its totals — and the Season 1 hall of fame — stay as they were. */
+  payWithdrawExp: boolean;
 }
 
 export const SEASON_2_START = new Date(Date.UTC(2026, 10, 30));
 
 export const SEASONS: Season[] = [
-  { id: 1, label: "Season 1", start: null, end: SEASON_2_START },
-  { id: 2, label: "Season 2", start: SEASON_2_START, end: null },
+  { id: 1, label: "Season 1", start: null, end: SEASON_2_START, payWithdrawExp: false },
+  { id: 2, label: "Season 2", start: SEASON_2_START, end: null, payWithdrawExp: true },
 ];
+
+/** The instant a season begins: 00:00 ICT of its first day (start is stored
+ *  as UTC midnight of that date, and ICT is UTC+7). Null = from the beginning. */
+export function seasonStartsAt(s: Season): Date | null {
+  return s.start ? new Date(s.start.getTime() - 7 * 3_600_000) : null;
+}
 
 export function inSeason(date: Date, s: Season): boolean {
   const t = date.getTime();

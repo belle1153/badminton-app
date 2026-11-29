@@ -1,5 +1,13 @@
 import { prisma } from "@/lib/db";
-import { computeExp, expByDay, type DayPlayed, type DayExp, type ExpBreakdown } from "@/lib/exp";
+import {
+  computeExp,
+  expByDay,
+  EXP_RATES,
+  type DayAdjustment,
+  type DayPlayed,
+  type DayExp,
+  type ExpBreakdown,
+} from "@/lib/exp";
 import { levelProgress, type LevelProgress } from "@/lib/levels";
 import { longestStreak } from "@/lib/streaks";
 import { computeAchievements, type Achievement } from "@/lib/achievements";
@@ -23,6 +31,16 @@ function paidOnTime(paidAt: Date | null, sessionDate: Date): boolean {
   return paidAt != null && paidAt.getTime() <= sessionDate.getTime() + ON_TIME_CUTOFF_MS;
 }
 
+/**
+ * The Season 2 +50 EXP is stricter than the badge: paid before midnight of the
+ * play day itself (00:00 ICT the next day = date + 17h, as dates are stored at
+ * UTC midnight). Exported for its test.
+ */
+const BEFORE_MIDNIGHT_MS = 17 * 3_600_000;
+export function paidBeforeMidnight(paidAt: Date | null, sessionDate: Date): boolean {
+  return paidAt != null && paidAt.getTime() < sessionDate.getTime() + BEFORE_MIDNIGHT_MS;
+}
+
 export interface PlayerProgress {
   exp: ExpBreakdown;
   level: LevelProgress;
@@ -40,6 +58,13 @@ export interface PlayerProgress {
  */
 export interface ProgressSignUp {
   timeSlot: string;
+  /** WITHDRAWN rows count only toward the Season 2 withdrawal penalty; missing
+   *  = an active sign-up. */
+  status?: string;
+  withdrawnAt?: Date | null;
+  /** Both null = a no-show, whose bill earns no on-time EXP. */
+  checkedInAt?: Date | null;
+  checkedOutAt?: Date | null;
   /** When the admin marked this bill collected — drives the จ่ายตรงเวลา badge. */
   paidAt: Date | null;
   /** startTime moves the block start (and so hours-on-court) on a non-19:00
@@ -74,9 +99,14 @@ export function buildPlayerProgress(
    *  their own table and are evaluated separately. */
   questExp = 0,
   /** How many of `clubDays`' first days count as รุ่นบุกเบิก. A later season
-   *  passes 0: its first days are not the club's first days. */
-  opts: { foundingWindow?: number } = {}
+   *  passes 0: its first days are not the club's first days.
+   *  `payWithdrawFrom` switches on Season 2's bill/withdrawal EXP; only
+   *  withdrawals made from that instant on cost EXP. */
+  opts: { foundingWindow?: number; payWithdrawFrom?: Date | null } = {}
 ): PlayerProgress {
+  const all = signUps;
+  signUps = all.filter((s) => s.status !== "WITHDRAWN");
+
   const foundingDates = new Set(
     clubDays
       .slice(0, opts.foundingWindow ?? FOUNDING_WINDOW)
@@ -178,7 +208,10 @@ export function buildPlayerProgress(
     .filter((a) => a.earned)
     .reduce((n, a) => n + expForBadge(a.target), 0);
 
-  const exp = computeExp(days, clubDays, badgeExp + questExp);
+  const adjustments = opts.payWithdrawFrom
+    ? payWithdrawAdjustments(all, signUps, opts.payWithdrawFrom)
+    : [];
+  const exp = computeExp(days, clubDays, badgeExp + questExp, adjustments);
 
   return {
     exp,
@@ -187,8 +220,46 @@ export function buildPlayerProgress(
     longestStreakDays: streakDays,
     daysPlayed: days.length,
     gamesPlayed,
-    expDays: expByDay(days, clubDays),
+    expDays: expByDay(days, clubDays, adjustments),
   };
+}
+
+/**
+ * Season 2's bill and withdrawal EXP, per day.
+ *
+ * Withdrawing costs once per play day, and only if the player didn't end up on
+ * that day's list after all — withdrawing and signing straight back up, or the
+ * admin clearing a duplicate entry, means they're still coming. Withdrawals
+ * from before the rule began are not counted.
+ *
+ * Paying earns for every bill paid before midnight except a no-show's fine, so
+ * not turning up never scores better than withdrawing.
+ */
+function payWithdrawAdjustments(
+  all: ProgressSignUp[],
+  active: ProgressSignUp[],
+  from: Date
+): DayAdjustment[] {
+  const dayKey = (s: ProgressSignUp) => s.session.date.toISOString().slice(0, 10);
+  const out: DayAdjustment[] = [];
+
+  const activeDays = new Set(active.map(dayKey));
+  const withdrawnDays = new Map<string, Date>();
+  for (const s of all) {
+    if (s.status !== "WITHDRAWN" || activeDays.has(dayKey(s))) continue;
+    if (!s.withdrawnAt || s.withdrawnAt.getTime() < from.getTime()) continue;
+    withdrawnDays.set(dayKey(s), s.session.date);
+  }
+  for (const date of withdrawnDays.values()) {
+    out.push({ date, onTimePay: 0, withdrawPenalty: -EXP_RATES.withdrawPenalty });
+  }
+
+  for (const s of active) {
+    const noShow = s.checkedInAt == null && s.checkedOutAt == null;
+    if (noShow || !paidBeforeMidnight(s.paidAt, s.session.date)) continue;
+    out.push({ date: s.session.date, onTimePay: EXP_RATES.onTimePay, withdrawPenalty: 0 });
+  }
+  return out;
 }
 
 /** Every session date that produced at least one finished game — the club's own
@@ -207,6 +278,10 @@ export function loadClubPlayDays(): Promise<Date[]> {
 export const PROGRESS_SIGNUP_SELECT = {
   timeSlot: true,
   paidAt: true,
+  status: true,
+  withdrawnAt: true,
+  checkedInAt: true,
+  checkedOutAt: true,
   session: { select: { date: true, startTime: true } },
   matchSlots: {
     select: {
