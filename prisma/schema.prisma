@@ -162,6 +162,16 @@ model ShuttlecockType {
   sessions      Session[]
 }
 
+// มิชชั่นโคตรตึง seasons (admin Season page). Dates are UTC midnights of Thai
+// calendar days; startDate null = from the beginning, endDate is exclusive and
+// null = no end set.
+model MissionSeason {
+  id          Int       @id
+  startDate   DateTime?
+  endDate     DateTime?
+  summaryOpen Boolean   @default(false)
+}
+
 model AppSettings {
   id             String   @id @default("singleton")
   qrImageDataUrl String?

@@ -7,10 +7,12 @@ import {
   type PlayerProgress,
   type ProgressSignUp,
 } from "@/lib/playerProgress";
+import { loadSeasons } from "@/lib/seasonStore";
 import {
   currentSeason,
   inSeason,
-  seasonStartsAt,
+  PAY_WITHDRAW_FROM,
+  SEASONS,
   startedSeasons,
   type Season,
   type SeasonId,
@@ -47,9 +49,10 @@ export function buildSeasonedProgress(
   signUps: ProgressSignUp[],
   clubDays: Date[],
   questExpBySeason: Map<SeasonId, number>,
-  now: Date = new Date()
+  now: Date = new Date(),
+  allSeasons: Season[] = SEASONS
 ): SeasonedProgress {
-  const seasons = startedSeasons(now).map((season, i) => {
+  const seasons = startedSeasons(now, allSeasons).map((season, i) => {
     const progress = buildPlayerProgress(
       athleteId,
       signUps.filter((s) => inSeason(s.session.date, season)),
@@ -57,7 +60,7 @@ export function buildSeasonedProgress(
       questExpBySeason.get(season.id) ?? 0,
       {
         ...(i === 0 ? {} : { foundingWindow: 0 }),
-        payWithdrawFrom: season.payWithdrawExp ? seasonStartsAt(season) : null,
+        payWithdrawFrom: season.payWithdrawExp ? PAY_WITHDRAW_FROM : null,
       }
     );
     // The founding coin belongs to the club's first days only; with no
@@ -67,7 +70,7 @@ export function buildSeasonedProgress(
   });
 
   const lifetimeExp = seasons.reduce((n, s) => n + s.progress.exp.total, 0);
-  const cur = currentSeason(now).id;
+  const cur = currentSeason(now, allSeasons).id;
   return {
     seasons,
     current: seasons.find((s) => s.season.id === cur) ?? seasons[seasons.length - 1],
@@ -81,13 +84,14 @@ export async function loadSeasonedProgress(
   questExpBySeason: Map<SeasonId, number>,
   now: Date = new Date()
 ): Promise<SeasonedProgress> {
-  const [signUps, clubDays] = await Promise.all([
+  const [signUps, clubDays, seasons] = await Promise.all([
     prisma.signUp.findMany({
       // Withdrawn rows too: they carry the Season 2 withdrawal penalty.
       where: { athleteId },
       select: PROGRESS_SIGNUP_SELECT,
     }),
     loadClubPlayDays(),
+    loadSeasons(),
   ]);
-  return buildSeasonedProgress(athleteId, signUps, clubDays, questExpBySeason, now);
+  return buildSeasonedProgress(athleteId, signUps, clubDays, questExpBySeason, now, seasons);
 }

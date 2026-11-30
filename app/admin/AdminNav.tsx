@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-// Labels are kept short so all seven fit one row on a laptop without the menu
+// Labels are kept short so they all fit one row on a laptop without the menu
 // wrapping — the icon carries the rest of the meaning. ประกาศ and กฎ also share
 // a single page for the same reason. Logout lives in the header bar above.
 const NAV = [
@@ -12,6 +12,7 @@ const NAV = [
   { href: "/admin/athletes", label: "ผู้เล่น", icon: "🏸" },
   { href: "/admin/announcements", label: "ประกาศ & กฎ", icon: "📣" },
   { href: "/admin/quests", label: "เควส", icon: "🎯" },
+  { href: "/admin/seasons", label: "Season", icon: "🏆" },
   { href: "/admin/games", label: "เกมส์", icon: "🏅" },
   { href: "/admin/master", label: "Master", icon: "💰" },
   { href: "/admin/withdrawals", label: "ประวัติถอนชื่อ", icon: "🚫" },

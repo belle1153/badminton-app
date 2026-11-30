@@ -7,6 +7,7 @@ import { loadSeasonedProgress } from "@/lib/seasonProgress";
 import { cachedSeasonRanks } from "@/lib/leaderboard";
 import { loadPlayerQuests, loadQuests } from "@/lib/questProgress";
 import { startedSeasons } from "@/lib/seasons";
+import { loadSeasons } from "@/lib/seasonStore";
 import { upcomingQuests, visibleQuests, isPerDayKind, thaiQuestRange } from "@/lib/quests";
 import GameHistoryTable, { type HistoryRow } from "../../session/GameHistoryTable";
 import CoinGrid from "./CoinGrid";
@@ -75,8 +76,9 @@ export default async function PlayerProfilePage({
   });
   if (!athlete) notFound();
 
-  // Once a later season has begun, the Season 1 table gives the shelf its rank.
-  const pastSeason = startedSeasons().length > 1 ? startedSeasons()[0] : null;
+  // Each season before the current one: its table gives the shelf its rank.
+  const seasons = await loadSeasons();
+  const pastSeasons = startedSeasons(new Date(), seasons).slice(0, -1);
   // Quest EXP is scored once and shared by the quest cards and the totals.
   const questsP = loadPlayerQuests(id);
   const [playerQuests, upcomingAll, games, recent, seasoned, pastRanks] = await Promise.all([
@@ -85,7 +87,7 @@ export default async function PlayerProfilePage({
     loadPlayerGames(id),
     loadPlayerMatchHistory(id, 10),
     questsP.then((q) => loadSeasonedProgress(id, q.expBySeason)),
-    pastSeason ? cachedSeasonRanks(pastSeason.id) : Promise.resolve(null),
+    Promise.all(pastSeasons.map((s) => cachedSeasonRanks(s.id, seasons))),
   ]);
   // Scored over every started quest — switched-off ones included, so hiding a
   // quest never claws back EXP. Only the visible ones are rendered.
@@ -108,23 +110,29 @@ export default async function PlayerProfilePage({
   const multiSeason = seasoned.seasons.length > 1;
   const theme = level.theme;
 
-  // The Season 1 souvenir shelf, once a later season has begun.
-  const ss1 = multiSeason ? seasoned.seasons[0] : null;
-  const ss1Rank = pastRanks?.[id] ?? null;
-  const shelf = ss1
-    ? {
-        title: `🏛️ ที่ระลึก ${ss1.season.label}`,
+  // A souvenir shelf per finished season, newest first. A season the player
+  // earned no coin in has no shelf.
+  const shelves = seasoned.seasons
+    .slice(0, -1)
+    .map(({ season: past, progress: p }, i) => {
+      const earned = p.achievements.filter((a) => a.earned);
+      const rank = pastRanks[i]?.[id];
+      return {
+        id: past.id,
+        title: `🏛️ ที่ระลึก ${past.label}`,
         summary: [
-          `${ss1.progress.achievements.filter((a) => a.earned).length} เหรียญ`,
-          `EXP ${ss1.progress.exp.total.toLocaleString()}`,
-          ss1Rank != null ? `อันดับ ${ss1Rank}` : null,
-          `Lv.${ss1.progress.level.level}`,
+          `${earned.length} เหรียญ`,
+          `EXP ${p.exp.total.toLocaleString()}`,
+          rank != null ? `อันดับ ${rank}` : null,
+          `Lv.${p.level.level}`,
         ]
           .filter(Boolean)
           .join(" · "),
-        achievements: ss1.progress.achievements.filter((a) => a.earned),
-      }
-    : undefined;
+        achievements: earned,
+      };
+    })
+    .filter((s) => s.achievements.length > 0)
+    .reverse();
   const seasonCoins = seasoned.seasons.map((s) => ({
     id: s.season.id,
     label: s.season.label,
@@ -412,7 +420,7 @@ export default async function PlayerProfilePage({
               achievements={progress.achievements}
               currentLabel={seasonLabel}
               seasons={seasonCoins}
-              shelf={shelf}
+              shelves={shelves}
             />
 
             {recent.length > 0 && (

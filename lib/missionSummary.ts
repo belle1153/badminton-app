@@ -7,12 +7,13 @@ import {
   type ProgressSignUp,
 } from "@/lib/playerProgress";
 import { loadSeasonLeaderboard, type LeaderboardEntry } from "@/lib/leaderboard";
-import { inSeason, seasonById, type SeasonId } from "@/lib/seasons";
+import { hasEnded, inSeason, packSeasons, startedSeasons, unpackSeasons, type Season, type SeasonId } from "@/lib/seasons";
+import { loadSeasons } from "@/lib/seasonStore";
 
 /**
- * The มิชชั่นโคตรตึง Season 1 summary: the EXP top five, then top three per
- * category, over Season 1's play history only — so it stops changing once
- * Season 2 begins (bar an admin editing an old result).
+ * A มิชชั่นโคตรตึง season's summary: the EXP top five, then top three per
+ * category, over that season's play history only — so it stops changing once
+ * the season ends (bar an admin editing an old result or the dates).
  *
  * Computed from history rather than stored: results can be edited, so a stored
  * summary would drift. The page reads it through an hour-long cache. Only win rate is limited to players with at least
@@ -23,8 +24,6 @@ export const MIN_GAMES = 70;
 export const TOP_PLACES = 3;
 /** Places shown in the EXP section — more than the categories' three. */
 export const EXP_TOP = 5;
-/** The season this page is the record of. */
-export const SUMMARY_SEASON: SeasonId = 1;
 
 export interface PlayerTotals {
   athleteId: string;
@@ -154,8 +153,7 @@ export function expTopRows(entries: LeaderboardEntry[]): SummaryRow[] {
 }
 
 /** Every linked athlete's totals for one season, in one pass over the sign-ups. */
-export async function loadPlayerTotals(seasonId: SeasonId = SUMMARY_SEASON): Promise<PlayerTotals[]> {
-  const season = seasonById(seasonId);
+export async function loadPlayerTotals(season: Season): Promise<PlayerTotals[]> {
   const [signUps, clubDays, athletes, withPhoto] = await Promise.all([
     prisma.signUp.findMany({
       where: { athleteId: { not: null }, status: { not: "WITHDRAWN" } },
@@ -211,34 +209,41 @@ export interface MissionSummary {
   categories: SummaryCategory[];
 }
 
-export async function loadMissionSummary(): Promise<MissionSummary> {
+export async function loadMissionSummary(seasonId: SeasonId, seasons: Season[]): Promise<MissionSummary> {
+  const season = seasons.find((s) => s.id === seasonId)!;
   const [totals, table] = await Promise.all([
-    loadPlayerTotals(SUMMARY_SEASON),
-    loadSeasonLeaderboard(SUMMARY_SEASON, EXP_TOP),
+    loadPlayerTotals(season),
+    loadSeasonLeaderboard(seasonId, seasons, EXP_TOP),
   ]);
   return {
-    exp: { id: "exp", title: "EXP Season 1", icon: "⚡", unit: "EXP", rows: expTopRows(table) },
+    exp: { id: "exp", title: `EXP ${season.label}`, icon: "⚡", unit: "EXP", rows: expTopRows(table) },
     categories: summarize(totals),
   };
 }
 
-/** What the page shows: a build reads the whole club's history (~2.8 MB) and
- *  Season 1 is over, so it is kept for an hour. */
-export const cachedMissionSummary = unstable_cache(() => loadMissionSummary(), ["mission-summary"], {
-  revalidate: 3600,
-});
+const summaryForSeason = unstable_cache(
+  (seasonId: SeasonId, packed: string) => loadMissionSummary(seasonId, unpackSeasons(packed)),
+  ["mission-summary"],
+  { revalidate: 3600 }
+);
 
-/** Whether players can see the summary page (admins always can). */
-export async function missionSummaryOpen(): Promise<boolean> {
-  // The home page calls this: a database without the column yet (deployed
-  // before `migrate deploy`) must read as "closed", not take the page down.
-  try {
-    const s = await prisma.appSettings.findUnique({
-      where: { id: "singleton" },
-      select: { missionSummaryOpen: true },
-    });
-    return s?.missionSummaryOpen ?? false;
-  } catch {
-    return false;
-  }
+/** What the page shows: a build reads the whole club's history (~2.8 MB), so it
+ *  is kept for an hour, or until a season's dates are moved. */
+export function cachedMissionSummary(seasonId: SeasonId, seasons: Season[]): Promise<MissionSummary> {
+  return summaryForSeason(seasonId, packSeasons(seasons));
+}
+
+/** Seasons whose summary this viewer may open, newest first: players see the
+ *  ones the admin opened, admins also every season that has ended. */
+export function visibleSummaries(seasons: Season[], admin: boolean, now: Date = new Date()): Season[] {
+  return startedSeasons(now, seasons)
+    .filter((s) => s.summaryOpen || (admin && hasEnded(s, now)))
+    .reverse();
+}
+
+/** The summary the home page and leaderboard link to: the newest one players
+ *  can see, else (for an admin) the newest ended season's. */
+export async function latestSummary(admin: boolean): Promise<Season | null> {
+  const visible = visibleSummaries(await loadSeasons(), admin);
+  return visible.find((s) => s.summaryOpen) ?? visible[0] ?? null;
 }

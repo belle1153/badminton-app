@@ -4,7 +4,8 @@ import { type RankTheme } from "@/lib/levels";
 import { loadClubPlayDays, PROGRESS_SIGNUP_SELECT, type ProgressSignUp } from "@/lib/playerProgress";
 import { loadQuestExpByAthleteBySeason } from "@/lib/questProgress";
 import { buildSeasonedProgress, type SeasonedProgress } from "@/lib/seasonProgress";
-import { currentSeason, type SeasonId } from "@/lib/seasons";
+import { currentSeason, packSeasons, unpackSeasons, type Season, type SeasonId } from "@/lib/seasons";
+import { loadSeasons } from "@/lib/seasonStore";
 
 export interface LeaderboardEntry {
   rank: number;
@@ -64,7 +65,7 @@ export function rankPlayers<T extends RankableRow>(rows: T[]): (T & { rank: numb
  * calling loadSeasonedProgress per athlete, which would be two queries each —
  * roughly 160 round trips for the current roster.
  */
-async function loadRoster(now: Date) {
+async function loadRoster(now: Date, seasons: Season[]) {
   const [signUps, clubDays, athletes, withPhoto, questExp] = await Promise.all([
     prisma.signUp.findMany({
       // Withdrawn rows too: they carry the Season 2 withdrawal penalty.
@@ -78,7 +79,7 @@ async function loadRoster(now: Date) {
     // Only who has a photo: photoUrl holds the whole image as a data URL, and
     // reading everyone's on each view burns the database's transfer quota.
     prisma.athlete.findMany({ where: { photoUrl: { not: null } }, select: { id: true } }),
-    loadQuestExpByAthleteBySeason(now),
+    loadQuestExpByAthleteBySeason(now, seasons),
   ]);
 
   const byAthlete = new Map<string, ProgressSignUp[]>();
@@ -104,7 +105,8 @@ async function loadRoster(now: Date) {
         playerSignUps,
         clubDays,
         questExp.get(athleteId) ?? new Map(),
-        now
+        now,
+        seasons
       ),
     });
   }
@@ -125,9 +127,10 @@ async function rankSeason(
   seasonId: SeasonId,
   maxRank: number,
   now: Date,
-  lifetimeLevel: boolean
+  lifetimeLevel: boolean,
+  seasons: Season[]
 ): Promise<LeaderboardEntry[]> {
-  const roster = await loadRoster(now);
+  const roster = await loadRoster(now, seasons);
   const picked = new Map<string, { athlete: (typeof roster)[number]["athlete"]; s: SeasonedProgress; season: SeasonedProgress["current"] }>();
   const rows: RankableRow[] = [];
   for (const { athlete, seasoned } of roster) {
@@ -165,49 +168,53 @@ async function rankSeason(
     });
 }
 
-/** The live leaderboard: this season's EXP, the player's lifetime level. */
-export function loadLeaderboard(maxRank = Infinity, now: Date = new Date()): Promise<LeaderboardEntry[]> {
-  return rankSeason(currentSeason(now).id, maxRank, now, true);
-}
-
 /** One season's final table, with each player's level from that season alone. */
 export function loadSeasonLeaderboard(
   seasonId: SeasonId,
+  seasons: Season[],
   maxRank = Infinity,
   now: Date = new Date()
 ): Promise<LeaderboardEntry[]> {
-  return rankSeason(seasonId, maxRank, now, false);
+  return rankSeason(seasonId, maxRank, now, false, seasons);
 }
 
-/**
- * A finished season's places by athlete id, for the profile's souvenir shelf.
- * Building the table reads every sign-up, so it is kept for an hour: a finished
- * season only moves when an admin corrects an old game or payment.
- */
-export const cachedSeasonRanks = unstable_cache(
-  async (seasonId: SeasonId): Promise<Record<string, number>> =>
-    Object.fromEntries((await loadSeasonLeaderboard(seasonId)).map((e) => [e.athleteId, e.rank])),
+const ranksForSeason = unstable_cache(
+  async (seasonId: SeasonId, packed: string): Promise<Record<string, number>> =>
+    Object.fromEntries((await loadSeasonLeaderboard(seasonId, unpackSeasons(packed))).map((e) => [e.athleteId, e.rank])),
   ["season-ranks"],
   { revalidate: 3600 }
 );
 
+/**
+ * A finished season's places by athlete id, for the profile's souvenir shelf.
+ * Building the table reads every sign-up, so it is kept for an hour: a finished
+ * season only moves when an admin corrects an old game or payment, or moves a
+ * season's dates — which is why the dates are part of the key.
+ */
+export function cachedSeasonRanks(seasonId: SeasonId, seasons: Season[]): Promise<Record<string, number>> {
+  return ranksForSeason(seasonId, packSeasons(seasons));
+}
+
 const LEADERBOARD_TTL_MS = 5 * 60_000;
 
 const leaderboardForSlot = unstable_cache(
-  async (seasonId: SeasonId, slot: number): Promise<LeaderboardEntry[]> => {
+  async (seasonId: SeasonId, slot: number, packed: string): Promise<LeaderboardEntry[]> => {
     void slot; // only part of the cache key
-    return rankSeason(seasonId, Infinity, new Date(), true);
+    return rankSeason(seasonId, Infinity, new Date(), true, unpackSeasons(packed));
   },
   ["leaderboard"],
   { revalidate: 3600 }
 );
 
 /**
- * The live leaderboard, rebuilt at most every five minutes (one build reads the
- * whole club's history, ~1.7 MB). The time slot is part of the key because
- * `revalidate` alone serves the old table to the first visitor after a quiet
- * spell — the morning after a play day would open on yesterday's ranking.
+ * The live leaderboard (this season's EXP, the player's lifetime level), rebuilt
+ * at most every five minutes: one build reads the whole club's history, ~1.7 MB.
+ * The time slot is part of the key because `revalidate` alone serves the old
+ * table to the first visitor after a quiet spell — the morning after a play day
+ * would open on yesterday's ranking.
  */
-export function cachedLeaderboard(now: Date = new Date()): Promise<LeaderboardEntry[]> {
-  return leaderboardForSlot(currentSeason(now).id, Math.floor(now.getTime() / LEADERBOARD_TTL_MS));
+export async function cachedLeaderboard(now: Date = new Date()): Promise<LeaderboardEntry[]> {
+  const seasons = await loadSeasons();
+  const slot = Math.floor(now.getTime() / LEADERBOARD_TTL_MS);
+  return leaderboardForSlot(currentSeason(now, seasons).id, slot, packSeasons(seasons));
 }

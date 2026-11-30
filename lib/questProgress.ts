@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
-import { currentSeason, seasonOf, startedSeasons, type Season, type SeasonId } from "@/lib/seasons";
+import { currentSeason, SEASONS, seasonOf, startedSeasons, type Season, type SeasonId } from "@/lib/seasons";
+import { loadSeasons } from "@/lib/seasonStore";
 import {
   isPerDayKind,
   evaluateQuest,
@@ -316,9 +317,14 @@ export async function loadQuestRoster(
  * early is never left out of every total; it moves over when the season turns
  * (the player's Level, built from every season, does not change).
  */
-export function questForSeason<T extends QuestDef>(q: T, s: Season, now: Date = new Date()): T | null {
+export function questForSeason<T extends QuestDef>(
+  q: T,
+  s: Season,
+  now: Date = new Date(),
+  seasons: Season[] = SEASONS
+): T | null {
   if (!isPerDayKind(q.kind)) {
-    const home = Math.min(seasonOf(new Date(q.endDate.getTime() - 1)), currentSeason(now).id);
+    const home = Math.min(seasonOf(new Date(q.endDate.getTime() - 1), seasons), currentSeason(now, seasons).id);
     return home === s.id ? q : null;
   }
   const start = s.start && s.start > q.startDate ? s.start : q.startDate;
@@ -335,11 +341,12 @@ export function scoreQuestsBySeason(
   quests: QuestDef[],
   sessions: QuestSession[],
   clubDays: Date[],
-  now: Date = new Date()
+  now: Date = new Date(),
+  seasons: Season[] = SEASONS
 ): Map<SeasonId, QuestWithProgress[]> {
   const out = new Map<SeasonId, QuestWithProgress[]>();
-  for (const season of startedSeasons(now)) {
-    const qs = quests.map((q) => questForSeason(q, season, now)).filter((q): q is QuestDef => q != null);
+  for (const season of startedSeasons(now, seasons)) {
+    const qs = quests.map((q) => questForSeason(q, season, now, seasons)).filter((q): q is QuestDef => q != null);
     // Sessions stay unfiltered: a one-off quest assigned whole to this season
     // still reads its full window; clipped quests read only their own days.
     if (qs.length > 0) out.set(season.id, evaluateAthlete(athleteId, qs, sessions, clubDays, now));
@@ -353,10 +360,11 @@ export function scoreQuestExpBySeason(
   quests: QuestDef[],
   sessions: QuestSession[],
   clubDays: Date[],
-  now: Date = new Date()
+  now: Date = new Date(),
+  seasons: Season[] = SEASONS
 ): Map<SeasonId, number> {
   const out = new Map<SeasonId, number>();
-  for (const [id, list] of scoreQuestsBySeason(athleteId, quests, sessions, clubDays, now)) {
+  for (const [id, list] of scoreQuestsBySeason(athleteId, quests, sessions, clubDays, now, seasons)) {
     const exp = questExp(list);
     if (exp > 0) out.set(id, exp);
   }
@@ -376,7 +384,7 @@ export async function loadPlayerQuests(athleteId: string, now: Date = new Date()
   const quests = startedQuests(await loadQuests(false), now);
   if (quests.length === 0) return { quests: [], bySeason: new Map(), expBySeason: new Map() };
   const { sessions, clubDays } = await loadQuestData(quests);
-  const bySeason = scoreQuestsBySeason(athleteId, quests, sessions, clubDays, now);
+  const bySeason = scoreQuestsBySeason(athleteId, quests, sessions, clubDays, now, await loadSeasons());
   const expBySeason = new Map<SeasonId, number>();
   for (const [id, list] of bySeason) {
     const exp = questExp(list);
@@ -394,7 +402,8 @@ export async function loadQuestExpBySeason(
 
 /** loadQuestExpByAthlete, split by season — same two queries for the roster. */
 export async function loadQuestExpByAthleteBySeason(
-  now: Date = new Date()
+  now: Date,
+  seasons: Season[]
 ): Promise<Map<string, Map<SeasonId, number>>> {
   const quests = startedQuests(await loadQuests(false), now);
   const out = new Map<string, Map<SeasonId, number>>();
@@ -403,7 +412,7 @@ export async function loadQuestExpByAthleteBySeason(
   const athleteIds = new Set<string>();
   for (const s of sessions) for (const su of s.signUps) if (su.athleteId) athleteIds.add(su.athleteId);
   for (const athleteId of athleteIds) {
-    const m = scoreQuestExpBySeason(athleteId, quests, sessions, clubDays, now);
+    const m = scoreQuestExpBySeason(athleteId, quests, sessions, clubDays, now, seasons);
     if (m.size > 0) out.set(athleteId, m);
   }
   return out;

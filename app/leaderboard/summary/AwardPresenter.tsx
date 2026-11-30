@@ -153,7 +153,13 @@ function Podium({ place, rows, unit, shown }: { place: number; rows: SummaryRow[
   );
 }
 
-export default function AwardPresenter({ categories }: { categories: SummaryCategory[] }) {
+export default function AwardPresenter({
+  categories,
+  seasonLabel,
+}: {
+  categories: SummaryCategory[];
+  seasonLabel: string;
+}) {
   const steps = useMemo(() => buildSteps(categories), [categories]);
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
@@ -233,7 +239,7 @@ export default function AwardPresenter({ categories }: { categories: SummaryCate
           {firstShown && <Confetti key={i} seed={i} />}
 
           <div className="relative flex items-center justify-between px-6 pt-4 text-[clamp(12px,1.6vh,16px)] text-[#8fa3bd]">
-            <span>🏆 สรุปมิชชั่นโคตรตึง · Season 1</span>
+            <span>🏆 สรุปมิชชั่นโคตรตึง · {seasonLabel}</span>
             <button
               type="button"
               onClick={(e) => {

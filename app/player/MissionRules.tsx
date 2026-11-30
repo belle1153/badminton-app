@@ -13,7 +13,7 @@ import { expForStep } from "@/lib/levels";
  * attendance award "เช็คอิน" when nothing checks the check-in button. Rules
  * people act on have to come from the same constants that score them.
  */
-export default function MissionRules() {
+export default function MissionRules({ seasonLine }: { seasonLine: string }) {
   const rules: { label: string; value: string; minus?: boolean }[] = [
     { label: "มาเล่น 1 วัน (มีเกมที่เล่นจบ)", value: `+${EXP_RATES.perDay}` },
     { label: "เล่น 1 เกม", value: `+${EXP_RATES.perGame}` },
@@ -111,7 +111,7 @@ export default function MissionRules() {
             <span className="text-red-400">•</span>
             <span>
               <strong className="text-stone-100">EXP และเหรียญเริ่มนับใหม่ทุก Season</strong> — Level
-              สะสมต่อ ไม่ลด · ของ Season 1 ยังดูได้ในโปรไฟล์
+              สะสมต่อ ไม่ลด · ของ Season ก่อนยังดูได้ในโปรไฟล์
             </span>
           </li>
           <li className="flex gap-2">
@@ -204,7 +204,7 @@ export default function MissionRules() {
 
       <div className="flex flex-col gap-1 border-t border-[#8b2a35] pt-3">
         <p className="text-[13px] text-stone-300">
-          🗓 Season 2 เริ่ม 30 พ.ย. 2569 · วันสิ้นสุดกิจกรรม: ยังไม่มีกำหนด
+          🗓 {seasonLine}
         </p>
         <p className="text-[13px] text-red-300">😄 มาเก็บเลเวลไปด้วยกันนะครับ 🥰</p>
       </div>

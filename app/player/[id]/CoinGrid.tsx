@@ -13,22 +13,22 @@ export interface SeasonCoins {
 }
 
 /**
- * The current season's coin grid, plus — once a later season has begun — the
- * Season 1 souvenir shelf under it. Every coin opens the same detail sheet.
+ * The current season's coin grid, plus a souvenir shelf under it for each
+ * season before this one. Every coin opens the same detail sheet.
  */
 export default function CoinGrid({
   achievements,
   currentLabel,
   seasons,
-  shelf,
+  shelves,
 }: {
   /** The current season's coins, earned or not. */
   achievements: Achievement[];
   currentLabel: string;
   /** Every started season's earned coins, oldest first. */
   seasons: SeasonCoins[];
-  /** The Season 1 souvenirs, when a later season is running. */
-  shelf?: { title: string; summary: string; achievements: Achievement[] };
+  /** Finished seasons' souvenirs, newest first. */
+  shelves: { id: number; title: string; summary: string; achievements: Achievement[] }[];
 }) {
   const [open, setOpen] = useState<Achievement | null>(null);
   const close = useCallback(() => setOpen(null), []);
@@ -40,7 +40,7 @@ export default function CoinGrid({
       <section className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="text-sm font-bold text-[#f2e3e3]">
-            เหรียญสะสม {shelf && <span className="text-[11px] font-normal text-[#c49a9a]">· {currentLabel}</span>}
+            เหรียญสะสม {seasons.length > 1 && <span className="text-[11px] font-normal text-[#c49a9a]">· {currentLabel}</span>}
           </h2>
           <span className="text-[11px] tabular-nums text-[#a87272]">
             {earnedCount}/{achievements.length}
@@ -53,8 +53,9 @@ export default function CoinGrid({
         </div>
       </section>
 
-      {shelf && shelf.achievements.length > 0 && (
+      {shelves.map((shelf) => (
         <section
+          key={shelf.id}
           className="flex flex-col gap-2.5 rounded-xl border p-3.5"
           style={{ borderColor: "#ffcf4d40", background: "linear-gradient(165deg, #5f1520, #2b070b)" }}
         >
@@ -68,7 +69,7 @@ export default function CoinGrid({
             ))}
           </div>
         </section>
-      )}
+      ))}
 
       {open && (
         <CoinDetail

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { cachedLeaderboard, type LeaderboardEntry } from "@/lib/leaderboard";
 import QuestBoard from "./QuestBoard";
-import { missionSummaryOpen } from "@/lib/missionSummary";
-import { currentSeason } from "@/lib/seasons";
+import { latestSummary } from "@/lib/missionSummary";
+import { currentSeason, hasEnded, lastDay, thaiSeasonDate } from "@/lib/seasons";
+import { loadSeasons } from "@/lib/seasonStore";
 
 export const dynamic = "force-dynamic";
 
@@ -56,8 +57,8 @@ function Avatar({
 }
 
 export default async function LeaderboardPage() {
-  const [top, summaryOpen] = await Promise.all([cachedLeaderboard(), missionSummaryOpen()]);
-  const season = currentSeason();
+  const [top, summary, seasons] = await Promise.all([cachedLeaderboard(), latestSummary(false), loadSeasons()]);
+  const season = currentSeason(new Date(), seasons);
   const firstSeason = season.start == null;
 
   // Everyone who holds each of the top three places — a tie puts two or more
@@ -98,21 +99,24 @@ export default async function LeaderboardPage() {
             🏆 อันดับโคตรตึง!
             <span className="rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-bold text-[#2a0d10]">
               {season.label}
+              {hasEnded(season) && " · จบแล้ว"}
             </span>
           </h1>
           <p className="text-[12.5px] text-[#b48a8a]">
             {firstSeason
               ? "อันดับทุกคนในก๊วน — วัดจาก EXP"
-              : `อันดับทุกคนในก๊วน — วัดจาก EXP ของ ${season.label} (นับใหม่ทุก Season · Lv. ไม่ลด)`}
+              : `อันดับทุกคนในก๊วน — วัดจาก EXP ของ ${season.label} (นับใหม่ทุก Season · Lv. ไม่ลด)${
+                  season.end && !hasEnded(season) ? ` · ถึง ${thaiSeasonDate(lastDay(season.end))}` : ""
+                }`}
           </p>
         </div>
 
-        {summaryOpen && (
+        {summary && (
           <Link
-            href="/leaderboard/summary"
+            href={`/leaderboard/summary?season=${summary.id}`}
             className="flex items-center justify-between rounded border-2 border-amber-300/70 bg-[#4d0f17] px-3 py-2.5 text-[13px] font-semibold text-amber-300 hover:bg-[#5f1520]"
           >
-            🏆 สรุป Season 1 · Hall of Fame
+            🏆 สรุป {summary.label} · Hall of Fame
             <span className="font-[family-name:var(--font-pixel-display)] text-[10px]">&gt;</span>
           </Link>
         )}

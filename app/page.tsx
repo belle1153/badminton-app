@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { BUILD_LABEL } from "@/lib/version";
 import { latestEventForHome } from "@/lib/games/load";
 import { isAdmin } from "@/lib/adminAuth";
-import { missionSummaryOpen } from "@/lib/missionSummary";
+import { latestSummary } from "@/lib/missionSummary";
 import AnnouncementCarousel from "./AnnouncementCarousel";
 import MyStatsCard from "./MyStatsCard";
 
@@ -36,7 +36,8 @@ export default async function Home() {
   }));
   const games = await latestEventForHome();
   // While the event is still "Coming soon", admins can open it to test the player pages.
-  const [admin, summaryOpen] = await Promise.all([isAdmin(), missionSummaryOpen()]);
+  const admin = await isAdmin();
+  const summary = await latestSummary(admin);
   const adminPreview = games != null && !games.published && admin;
   // มิชชั่นโคตรตึง summary: a card for everyone once opened; admins see it early to check.
 
@@ -95,15 +96,15 @@ export default async function Home() {
           </Link>
         </div>
 
-        {(summaryOpen || admin) && (
+        {summary && (
           <Link
-            href="/leaderboard/summary"
-            className={`rounded-2xl border-2 ${summaryOpen ? "border-amber-300 shadow-[0_0_16px_rgba(255,207,77,0.3)]" : "border-dashed border-amber-300"} bg-[#141d2b] p-6 flex flex-col items-center gap-1.5 text-center hover:border-amber-200 transition`}
+            href={`/leaderboard/summary?season=${summary.id}`}
+            className={`rounded-2xl border-2 ${summary.summaryOpen ? "border-amber-300 shadow-[0_0_16px_rgba(255,207,77,0.3)]" : "border-dashed border-amber-300"} bg-[#141d2b] p-6 flex flex-col items-center gap-1.5 text-center hover:border-amber-200 transition`}
           >
             <span className="text-4xl">🏆</span>
-            <span className="font-bold text-lg text-amber-300">สรุป Season 1</span>
+            <span className="font-bold text-lg text-amber-300">สรุป {summary.label}</span>
             <span className="text-xs text-slate-400">Hall of Fame · อันดับ EXP 1–5 · เล่นมากสุด · Win Rate · เหรียญ และอื่น ๆ</span>
-            {!summaryOpen && <span className="text-xs text-amber-300">แอดมินเห็นคนเดียว · ผู้เล่นยังไม่เห็นการ์ดนี้</span>}
+            {!summary.summaryOpen && <span className="text-xs text-amber-300">แอดมินเห็นคนเดียว · ผู้เล่นยังไม่เห็นการ์ดนี้</span>}
           </Link>
         )}
 

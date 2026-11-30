@@ -1,21 +1,30 @@
 import Link from "next/link";
 import { isAdmin } from "@/lib/adminAuth";
-import { cachedMissionSummary, missionSummaryOpen, MIN_GAMES, type MissionSummary } from "@/lib/missionSummary";
+import { cachedMissionSummary, MIN_GAMES, visibleSummaries, type MissionSummary } from "@/lib/missionSummary";
+import { loadSeasons } from "@/lib/seasonStore";
 import SummaryBoard from "./SummaryBoard";
 import AwardPresenter from "./AwardPresenter";
 
 export const dynamic = "force-dynamic";
 
 /**
- * มิชชั่นโคตรตึง Season 1 summary: the EXP top five and the top three in seven
+ * A มิชชั่นโคตรตึง season's summary (`?season=`, the newest one when left out): the EXP top five and the top three in seven
  * categories, hall-of-fame style, plus a full-screen award mode for the
- * ceremony. Counts Season 1 only, so it is the season's permanent record.
- * Hidden until the admin opens it.
+ * ceremony. Counts that season only, so it is the season's permanent
+ * record. Hidden until the admin opens it on the Season page.
  */
-export default async function MissionSummaryPage() {
-  const [open, admin] = await Promise.all([missionSummaryOpen(), isAdmin()]);
-  const visible = open || admin;
-  const summary: MissionSummary | null = visible ? await cachedMissionSummary() : null;
+export default async function MissionSummaryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ season?: string | string[] }>;
+}) {
+  const [{ season: wanted }, seasons, admin] = await Promise.all([searchParams, loadSeasons(), isAdmin()]);
+  const visible = visibleSummaries(seasons, admin);
+  const season = wanted
+    ? visible.find((s) => String(s.id) === wanted)
+    : (visible.find((s) => s.summaryOpen) ?? visible[0]);
+  const open = season?.summaryOpen ?? false;
+  const summary: MissionSummary | null = season ? await cachedMissionSummary(season.id, seasons) : null;
   // Award mode reads the EXP section last: the season's top prize closes the show.
   const shows = summary ? [...summary.categories, summary.exp] : [];
 
@@ -47,7 +56,7 @@ export default async function MissionSummaryPage() {
               ✦
             </span>
           </span>
-          <span className="text-xs font-bold tracking-[0.35em] text-[#e8c766] md:text-sm">TUATUENG HALL OF FAME · SEASON&nbsp;1</span>
+          <span className="text-xs font-bold tracking-[0.35em] text-[#e8c766] md:text-sm">TUATUENG HALL OF FAME{season && ` · ${season.label.toUpperCase()}`}</span>
           <h1
             className="text-4xl font-bold leading-tight md:text-5xl xl:text-6xl"
             style={{
@@ -58,13 +67,29 @@ export default async function MissionSummaryPage() {
               filter: "drop-shadow(0 0 16px rgba(255,207,77,.35))",
             }}
           >
-            สรุปมิชชั่นโคตรตึง Season 1
+            สรุปมิชชั่นโคตรตึง {season?.label}
           </h1>
           <p className="max-w-2xl text-[13px] text-[#a9bdd3] md:text-sm">
-            อันดับ EXP ที่ 1–5 และ 3 อันดับแรกของแต่ละหมวด นับจากทุกเกมที่เล่นจบใน Season 1 · Win Rate นับเฉพาะคนที่เล่น {MIN_GAMES} เกมขึ้นไป ·
+            อันดับ EXP ที่ 1–5 และ 3 อันดับแรกของแต่ละหมวด นับจากทุกเกมที่เล่นจบใน{season ? ` ${season.label}` : " Season"} · Win Rate นับเฉพาะคนที่เล่น {MIN_GAMES} เกมขึ้นไป ·
             คะแนนเท่ากันได้อันดับเท่ากัน
           </p>
-          {summary && <AwardPresenter categories={shows} />}
+          {visible.length > 1 && (
+            <nav className="flex flex-wrap justify-center gap-2">
+              {visible.map((s) => (
+                <Link
+                  key={s.id}
+                  href={`/leaderboard/summary?season=${s.id}`}
+                  className={`rounded-full border border-[#ffcf4d60] px-4 py-1.5 text-[13px] font-semibold ${
+                    s.id === season?.id ? "bg-[#ffcf4d] text-[#111a2b]" : "text-[#e8c766] hover:bg-white/10"
+                  }`}
+                >
+                  {s.label}
+                </Link>
+              ))}
+            </nav>
+          )}
+          {/* Keyed: award mode keeps its own step, which must not carry over. */}
+          {summary && season && <AwardPresenter key={season.id} categories={shows} seasonLabel={season.label} />}
         </header>
 
         {!summary ? (
@@ -76,7 +101,7 @@ export default async function MissionSummaryPage() {
           <>
             {!open && (
               <p className="self-center rounded-full bg-amber-300/15 px-4 py-1.5 text-center text-[12px] text-amber-200">
-                แอดมินเห็นหน้านี้คนเดียว · ผู้เล่นยังเห็น &quot;Coming soon&quot; จนกว่าจะเปิดที่หน้าเควสของแอดมิน
+                แอดมินเห็นหน้านี้คนเดียว · ผู้เล่นยังเห็น &quot;Coming soon&quot; จนกว่าจะเปิดที่หน้า Season ของแอดมิน
               </p>
             )}
             <SummaryBoard exp={summary.exp} categories={summary.categories} />
