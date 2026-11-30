@@ -12,3 +12,7 @@ export function parseDataUrl(dataUrl: string): { mime: string; bytes: Buffer } |
     return null;
   }
 }
+
+/** For image routes addressed by `?v=<updatedAt>`. `s-maxage` lets the CDN keep
+ *  the image too, so each new visitor's browser doesn't read it from the database. */
+export const IMAGE_CACHE_CONTROL = "public, max-age=31536000, s-maxage=2592000, immutable";

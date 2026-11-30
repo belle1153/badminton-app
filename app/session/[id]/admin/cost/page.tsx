@@ -35,7 +35,7 @@ export default async function SessionCostPage({
         },
       },
     }),
-    prisma.appSettings.findUnique({ where: { id: "singleton" } }),
+    prisma.appSettings.findUnique({ where: { id: "singleton" }, select: { entryFee: true, gameFee: true } }),
   ]);
   if (!session) return null;
 

@@ -39,7 +39,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
         },
       },
     }),
-    prisma.appSettings.findUnique({ where: { id: "singleton" } }),
+    prisma.appSettings.findUnique({ where: { id: "singleton" }, select: { entryFee: true, gameFee: true } }),
   ]);
   if (!session) return NextResponse.json({ error: "ไม่พบรอบเล่นนี้" }, { status: 404 });
 

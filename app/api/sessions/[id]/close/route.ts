@@ -25,7 +25,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
 
   const [gamesPlayed, settings] = await Promise.all([
     prisma.match.count({ where: { sessionId: id, finishedAt: { not: null } } }),
-    prisma.appSettings.findUnique({ where: { id: "singleton" } }),
+    prisma.appSettings.findUnique({ where: { id: "singleton" }, select: { feePerPerson: true, entryFee: true, gameFee: true } }),
   ]);
 
   const updated = await prisma.session.update({

@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { type RankTheme } from "@/lib/levels";
 import { loadClubPlayDays, PROGRESS_SIGNUP_SELECT, type ProgressSignUp } from "@/lib/playerProgress";
@@ -177,3 +178,15 @@ export function loadSeasonLeaderboard(
 ): Promise<LeaderboardEntry[]> {
   return rankSeason(seasonId, maxRank, now, false);
 }
+
+/**
+ * A finished season's places by athlete id, for the profile's souvenir shelf.
+ * Building the table reads every sign-up, so it is kept for an hour: a finished
+ * season only moves when an admin corrects an old game or payment.
+ */
+export const cachedSeasonRanks = unstable_cache(
+  async (seasonId: SeasonId): Promise<Record<string, number>> =>
+    Object.fromEntries((await loadSeasonLeaderboard(seasonId)).map((e) => [e.athleteId, e.rank])),
+  ["season-ranks"],
+  { revalidate: 3600 }
+);

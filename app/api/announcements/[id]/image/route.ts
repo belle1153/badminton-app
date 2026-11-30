@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { parseDataUrl } from "@/lib/dataUrl";
+import { IMAGE_CACHE_CONTROL, parseDataUrl } from "@/lib/dataUrl";
 
 /**
  * Serve an announcement/rule image as a real, cacheable image. The home and
@@ -21,7 +21,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   return new NextResponse(new Uint8Array(parsed.bytes), {
     headers: {
       "content-type": parsed.mime,
-      "cache-control": "public, max-age=31536000, immutable",
+      "cache-control": IMAGE_CACHE_CONTROL,
     },
   });
 }

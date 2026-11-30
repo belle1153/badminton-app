@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { cachedQrImage } from "@/lib/qrImage";
 import { buildCostRows, couponLabel, sessionFees } from "@/lib/costing";
 import { COST_SIGNUP_INCLUDE, costAttendees } from "@/lib/costReport";
 
@@ -22,7 +23,7 @@ export default async function SessionCostPage({
         },
       },
     }),
-    prisma.appSettings.findUnique({ where: { id: "singleton" } }),
+    prisma.appSettings.findUnique({ where: { id: "singleton" }, select: { entryFee: true, gameFee: true, updatedAt: true } }),
   ]);
 
   if (!session) notFound();
@@ -34,6 +35,7 @@ export default async function SessionCostPage({
   // Closed day bills at the fees frozen onto it. Everyone who signed up and
   // didn't withdraw is charged; a no-show (no check-in/out) pays the flat fine.
   const { entryFee, gameFee } = sessionFees(session, settings);
+  const qrImage = settings ? await cachedQrImage(settings.updatedAt.toISOString()) : null;
   const { rows } = buildCostRows(costAttendees(session.signUps), entryFee, gameFee, session.startTime);
 
   const grandTotal = rows.reduce((sum, r) => sum + r.totalBaht, 0);
@@ -99,11 +101,11 @@ export default async function SessionCostPage({
         </div>
       )}
 
-      {settings?.qrImageDataUrl && (
+      {qrImage && (
         <div className="flex flex-col items-center gap-2 mt-2">
           <p className="text-sm text-gray-600">สแกนเพื่อโอนเงิน</p>
           <img
-            src={settings.qrImageDataUrl}
+            src={qrImage}
             alt="PromptPay QR"
             className="w-56 h-56 object-contain border border-gray-200 rounded-md"
           />

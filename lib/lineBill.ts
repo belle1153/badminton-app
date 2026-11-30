@@ -98,7 +98,7 @@ export async function outstandingBillMessages(now: Date = new Date()): Promise<s
         },
       },
     }),
-    prisma.appSettings.findUnique({ where: { id: "singleton" } }),
+    prisma.appSettings.findUnique({ where: { id: "singleton" }, select: { entryFee: true, gameFee: true } }),
   ]);
 
   // Group the unpaid lines by player name — the identity shown to the group.
