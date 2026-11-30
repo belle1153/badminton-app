@@ -22,14 +22,14 @@ export default async function QuestBoard() {
       key={q.id}
       className="flex items-center gap-3 rounded border px-3 py-2.5"
       style={{
-        borderColor: kind === "active" ? "#ff4d5e" : "#8b2a35",
-        background: kind === "active" ? "rgba(255,77,94,.08)" : "#4d0f17",
+        borderColor: kind === "active" ? "var(--m-line-strong)" : "var(--m-line)",
+        background: kind === "active" ? "linear-gradient(90deg, #8f2834, var(--m-panel))" : "var(--m-panel)",
       }}
     >
       <span className="text-xl leading-none">{q.icon}</span>
       <div className="flex min-w-0 flex-col">
         <span className="truncate text-[13px] font-semibold text-[#f2e3e3]">{q.title}</span>
-        <span className="text-[11px] text-[#b48a8a]">
+        <span className="text-[11px] text-(--m-muted)">
           {kind === "upcoming" ? "เริ่ม " : ""}
           {thaiQuestRange(q.startDate, q.endDate)}
         </span>
@@ -43,8 +43,8 @@ export default async function QuestBoard() {
           className="rounded-full px-2 py-0.5 text-[10px] font-medium"
           style={
             kind === "active"
-              ? { background: "rgba(255,77,94,.2)", color: "#ff9aa2" }
-              : { background: "#5f1520", color: "#b48a8a" }
+              ? { background: "rgba(255,77,94,.2)", color: "var(--m-link)" }
+              : { background: "var(--m-hover)", color: "var(--m-muted)" }
           }
         >
           {kind === "active" ? "กำลังทำ" : "เร็วๆ นี้"}
@@ -56,7 +56,7 @@ export default async function QuestBoard() {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-sm font-bold text-[#fbf1f1]">🎯 เควสของก๊วน</h2>
-      <p className="-mt-1 text-[11px] text-[#b48a8a]">ทำสำเร็จรับ EXP เพิ่ม · ระบบคิดผู้ผ่านให้เอง</p>
+      <p className="-mt-1 text-[11px] text-(--m-muted)">ทำสำเร็จรับ EXP เพิ่ม · ระบบคิดผู้ผ่านให้เอง</p>
       <div className="flex flex-col gap-2">
         {active.map((q) => card(q, "active"))}
         {upcoming.map((q) => card(q, "upcoming"))}

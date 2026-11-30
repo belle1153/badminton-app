@@ -51,7 +51,7 @@ export default function AchievementCoin({
   const coin = (
     <div
       className="relative shrink-0"
-      style={{ width: px, height: px, filter: earned ? undefined : "grayscale(1) brightness(.5)" }}
+      style={{ width: px, height: px, filter: earned ? undefined : "grayscale(1) brightness(.8)" }}
     >
       {/* Glow pool behind the coin; legendary breathes gold ↔ purple. */}
       {earned && (
@@ -139,13 +139,13 @@ export default function AchievementCoin({
       {md && (
         <span
           className="mt-1 min-h-[26px] text-center text-[10.5px] leading-[1.3]"
-          style={{ color: earned ? "#c7d2e0" : "#4a5b70" }}
+          style={{ color: earned ? "#ffffff" : "var(--m-muted)" }}
         >
           {label}
         </span>
       )}
       {showProgress && (
-        <div className="h-1 w-14 overflow-hidden rounded-sm bg-[#161f2b]">
+        <div className="h-1 w-14 overflow-hidden rounded-sm bg-(--m-well)">
           <div
             className="h-full"
             style={{ width: `${Math.min(100, Math.round((current / target) * 100))}%`, background: pal.glow }}
@@ -153,7 +153,7 @@ export default function AchievementCoin({
         </div>
       )}
       {showProgress && progressLabel && (
-        <span className="text-[9px] tabular-nums text-[#4a5b70]">{progressLabel}</span>
+        <span className="text-[9px] tabular-nums text-(--m-faint)">{progressLabel}</span>
       )}
     </>
   );

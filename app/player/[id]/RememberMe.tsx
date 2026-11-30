@@ -18,14 +18,14 @@ export default function RememberMe({ athleteId, name }: { athleteId: string; nam
   if (isMe == null) return null; // avoid a flash of the wrong state
 
   return isMe ? (
-    <div className="flex flex-wrap items-center gap-3 rounded border border-[#8b2a35] bg-[#4d0f17] p-3">
-      <span className="text-[13px] text-[#e0c9c9]">จำไว้แล้วว่านี่คือคุณ ({name})</span>
+    <div className="flex flex-wrap items-center gap-3 rounded border border-(--m-line) bg-(--m-panel) p-3">
+      <span className="text-[13px] text-(--m-soft)">จำไว้แล้วว่านี่คือคุณ ({name})</span>
       <button
         onClick={() => {
           clearMyPlayerId();
           setIsMe(false);
         }}
-        className="ml-auto text-[11px] text-[#b48a8a] hover:text-white hover:underline"
+        className="ml-auto text-[11px] text-(--m-muted) hover:text-white hover:underline"
       >
         ไม่ใช่ฉัน
       </button>
@@ -36,7 +36,7 @@ export default function RememberMe({ athleteId, name }: { athleteId: string; nam
         setMyPlayerId(athleteId);
         setIsMe(true);
       }}
-      className="self-start rounded border-2 border-[#c8404c] bg-[#4d0f17] px-4 py-2 text-[13px] font-semibold text-[#ff9aa2] hover:border-[#ff9aa2]"
+      className="self-start rounded border-2 border-(--m-line-strong) bg-(--m-panel) px-4 py-2 text-[13px] font-semibold text-(--m-link) hover:border-(--m-link)"
     >
       ⭐ นี่คือฉัน — จำไว้ให้เข้าถึงเร็วขึ้น
     </button>

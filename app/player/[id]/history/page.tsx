@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
  */
 
 const PANEL =
-  "border-2 border-[#8b2a35] bg-[#4d0f17] shadow-[5px_5px_0_rgba(0,0,0,0.35)]";
+  "border-2 border-(--m-line) m-panel shadow-[5px_5px_0_rgba(0,0,0,0.35)]";
 
 /** "+150" / "−100" — Season 2's withdrawal penalty makes negatives possible. */
 const signed = (n: number) => `${n < 0 ? "−" : "+"}${Math.abs(n).toLocaleString()}`;
@@ -87,16 +87,15 @@ export default async function PointsHistoryPage({
 
   return (
     <div
-      className="min-h-full font-[family-name:var(--font-pixel-body)]"
+      className="min-h-full flex-1 font-[family-name:var(--font-pixel-body)]"
       style={{
-        background:
-          "radial-gradient(ellipse at 50% -10%, #9b1b2a55, #3a0a10 55%), repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 3px), #3a0a10",
+        background: "var(--m-page)",
       }}
     >
       <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-3.5 pb-10 pt-4">
         <Link
           href={`/player/${id}`}
-          className="flex items-center gap-1.5 self-start text-[13px] font-semibold text-[#c49a9a] hover:text-white"
+          className="flex items-center gap-1.5 self-start text-[13px] font-semibold text-white hover:underline"
         >
           <span className="font-[family-name:var(--font-pixel-display)] text-[10px]">
             &lt;
@@ -108,17 +107,17 @@ export default async function PointsHistoryPage({
           <h1 className="text-[17px] font-bold text-[#fbf1f1]">
             📜 ประวัติการเก็บแต้ม
           </h1>
-          <p className="text-[12.5px] text-[#b48a8a]">{athlete.name}</p>
+          <p className="text-[12.5px] text-(--m-muted)">{athlete.name}</p>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="font-[family-name:var(--font-pixel-display)] text-[22px] text-[#6fdc9a]">
               {exp.total.toLocaleString()}
             </span>
-            <span className="text-[12px] text-[#b48a8a]">
+            <span className="text-[12px] text-(--m-muted)">
               {multiSeason ? `EXP ${seasonLabel}` : "EXP รวม"}
             </span>
           </div>
           {multiSeason && (
-            <span className="text-[11px] tabular-nums text-[#a87272]">
+            <span className="text-[11px] tabular-nums text-(--m-muted)">
               EXP รวมทุก Season {seasoned.lifetimeExp.toLocaleString()} · Lv.
               {seasoned.level.level}
             </span>
@@ -126,7 +125,7 @@ export default async function PointsHistoryPage({
         </section>
 
         {seasoned.lifetimeExp === 0 ? (
-          <p className={`pixel-frame p-4 text-[13px] text-[#b48a8a] ${PANEL}`}>
+          <p className={`pixel-frame p-4 text-[13px] text-(--m-muted) ${PANEL}`}>
             ยังไม่มีแต้ม — เริ่มเก็บได้หลังลงเล่นจบเกมแรกครับ
           </p>
         ) : (
@@ -136,15 +135,15 @@ export default async function PointsHistoryPage({
                 ที่มาของ EXP{multiSeason ? ` · ${seasonLabel}` : ""}
               </h2>
               {sources.length === 0 && (
-                <p className="text-[12px] text-[#b48a8a]">
+                <p className="text-[12px] text-(--m-muted)">
                   {seasonLabel} ยังไม่มีแต้ม — เริ่มเก็บใหม่ได้เลยครับ
                 </p>
               )}
-              <ul className="flex flex-col rounded border border-[#8b2a35] bg-[#4d0f17]">
+              <ul className="flex flex-col rounded border border-(--m-line) bg-(--m-panel)">
                 {sources.map((s) => (
                   <li
                     key={s.label}
-                    className="flex items-center gap-2 border-b border-[#8b2a35] px-3 py-2 text-[13px] text-[#e0c9c9] last:border-b-0"
+                    className="flex items-center gap-2 border-b border-(--m-line) px-3 py-2 text-[13px] text-(--m-soft) last:border-b-0"
                   >
                     <span>{s.label}</span>
                     <span
@@ -162,11 +161,11 @@ export default async function PointsHistoryPage({
                 <h2 className="text-sm font-bold text-[#f2e3e3]">
                   🎯 เควสที่ทำสำเร็จ
                 </h2>
-                <ul className="flex flex-col rounded border border-[#8b2a35] bg-[#4d0f17]">
+                <ul className="flex flex-col rounded border border-(--m-line) bg-(--m-panel)">
                   {completedQuests.map((q) => (
                     <li
                       key={q.id}
-                      className="flex items-center gap-2.5 border-b border-[#8b2a35] px-3 py-2.5 text-[13px] text-[#e0c9c9] last:border-b-0"
+                      className="flex items-center gap-2.5 border-b border-(--m-line) px-3 py-2.5 text-[13px] text-(--m-soft) last:border-b-0"
                     >
                       <span className="text-lg leading-none">{q.icon}</span>
                       <div className="flex min-w-0 flex-col">
@@ -174,7 +173,7 @@ export default async function PointsHistoryPage({
                         {/* Per-day quests: show the working, so "+400" reads as
                             two nights rather than an unexplained number. */}
                         {isPerDayKind(q.kind) && (
-                          <span className="text-[11px] text-[#b48a8a]">
+                          <span className="text-[11px] text-(--m-muted)">
                             {q.progress.progressLabel} × {q.expReward}
                           </span>
                         )}
@@ -193,7 +192,7 @@ export default async function PointsHistoryPage({
 
             <section className="flex flex-col gap-2">
               <h2 className="text-sm font-bold text-[#f2e3e3]">รายวัน</h2>
-              <p className="-mt-1 text-[11px] text-[#b48a8a]">
+              <p className="-mt-1 text-[11px] text-(--m-muted)">
                 แต้มแต่ละวัน (มาเล่น จ่ายเงิน ถอนชื่อ) · ใหม่สุดอยู่บน
               </p>
               <ul className="flex flex-col gap-2">
@@ -220,7 +219,7 @@ export default async function PointsHistoryPage({
                           — {d.seasonLabel} —
                         </span>
                       )}
-                      <div className="flex flex-col gap-1.5 rounded border border-[#8b2a35] bg-[#4d0f17] px-3 py-2.5">
+                      <div className="flex flex-col gap-1.5 rounded border border-(--m-line) bg-(--m-panel) px-3 py-2.5">
                         <div className="flex items-baseline gap-2">
                           <span className="text-[13px] font-semibold text-[#f2e3e3]">
                             {thaiDate(d.date)}
@@ -235,7 +234,7 @@ export default async function PointsHistoryPage({
                           {parts.map((p) => (
                             <span
                               key={p.label}
-                              className="rounded-full bg-[#2b070b] px-2 py-0.5 text-[10.5px] text-[#cfa7a7]"
+                              className="rounded-full bg-(--m-inset) px-2 py-0.5 text-[10.5px] text-(--m-soft)"
                             >
                               {p.label}{" "}
                               <span
@@ -253,7 +252,7 @@ export default async function PointsHistoryPage({
               </ul>
             </section>
 
-            <p className="text-[11px] text-[#956262]">
+            <p className="text-[11px] text-(--m-muted)">
               คิดใหม่ทุกครั้งจากประวัติจริง — ถ้าแอดมินแก้ผลเกมย้อนหลัง แต้มตรงนี้จะอัปเดตตาม
             </p>
           </>

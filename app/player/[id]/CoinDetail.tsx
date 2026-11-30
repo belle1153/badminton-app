@@ -47,14 +47,14 @@ export default function CoinDetail({
       aria-label={achievement.label}
     >
       <div
-        className="ui-pop-in relative flex w-full max-w-[300px] flex-col gap-3 rounded-2xl border border-white/10 bg-[#3a0a10] p-5 text-[13px] text-[#e0c9c9] shadow-2xl"
+        className="ui-pop-in relative flex w-full max-w-[300px] flex-col gap-3 rounded-2xl border border-white/10 bg-(--m-panel) p-5 text-[13px] text-(--m-soft) shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="ปิด"
-          className="absolute right-2.5 top-2 rounded-full px-2 py-0.5 text-lg text-[#c49a9a] hover:bg-white/10 hover:text-white"
+          className="absolute right-2.5 top-2 rounded-full px-2 py-0.5 text-lg text-(--m-muted) hover:bg-white/10 hover:text-white"
         >
           ✕
         </button>

@@ -59,8 +59,7 @@ export default function PlayerPicker({ seasonLine }: { seasonLine: string }) {
     <div
       className="min-h-full flex-1"
       style={{
-        background:
-          "radial-gradient(ellipse at 50% -10%, #9b1b2a66, #3a0a10 55%), #3a0a10",
+        background: "var(--m-page)",
       }}
     >
     <main className="max-w-2xl mx-auto w-full p-6 flex flex-col gap-5">
@@ -68,13 +67,13 @@ export default function PlayerPicker({ seasonLine }: { seasonLine: string }) {
 
       <div className="flex flex-col gap-1">
         <h1 className="text-xl font-bold text-[#fbf1f1]">🚀 Mission โคตรตึง!</h1>
-        <p className="text-sm text-[#d3b0b0]">พิมพ์ชื่อเพื่อดูสถิติ — ดูของตัวเองหรือของเพื่อนก็ได้</p>
+        <p className="text-sm text-(--m-soft)">พิมพ์ชื่อเพื่อดูสถิติ — ดูของตัวเองหรือของเพื่อนก็ได้</p>
       </div>
 
       {myId && (
         <Link
           href={`/player/${myId}`}
-          className="rounded-lg border-2 border-red-400 bg-[#4d0f17] px-4 py-3 text-sm font-medium text-red-100 hover:border-red-300"
+          className="rounded-lg border-2 border-red-400 bg-(--m-panel) px-4 py-3 text-sm font-medium text-red-100 hover:border-red-300"
         >
           ⭐ ไปที่สถิติของฉัน
         </Link>
@@ -89,22 +88,22 @@ export default function PlayerPicker({ seasonLine }: { seasonLine: string }) {
         autoComplete="off"
       />
 
-      {loading && <p className="text-sm text-[#c49a9a]">กำลังค้นหา…</p>}
+      {loading && <p className="text-sm text-(--m-muted)">กำลังค้นหา…</p>}
 
       {!loading && searched && results.length === 0 && (
-        <p className="text-sm text-[#d3b0b0]">ไม่พบชื่อนี้ — ลองพิมพ์สั้นลง หรือเช็คตัวสะกดครับ</p>
+        <p className="text-sm text-(--m-soft)">ไม่พบชื่อนี้ — ลองพิมพ์สั้นลง หรือเช็คตัวสะกดครับ</p>
       )}
 
       {results.length > 0 && (
-        <ul className="flex flex-col divide-y divide-[#8b2a35] border border-[#8b2a35] rounded-lg overflow-hidden bg-[#4d0f17]">
+        <ul className="flex flex-col divide-y divide-(--m-line) border border-(--m-line) rounded-lg overflow-hidden bg-(--m-panel)">
           {results.map((r) => (
             <li key={r.id}>
               <Link
                 href={`/player/${r.id}`}
-                className="flex items-center gap-2 px-4 py-3 text-sm text-[#f2e3e3] hover:bg-[#5f1520]"
+                className="flex items-center gap-2 px-4 py-3 text-sm text-[#f2e3e3] hover:bg-(--m-hover)"
               >
                 <span className="font-medium">{r.name}</span>
-                <span className="ml-auto text-xs text-[#c49a9a]">
+                <span className="ml-auto text-xs text-(--m-muted)">
                   มือ {SKILL_LABELS[r.skillLevel] ?? r.skillLevel}
                 </span>
               </Link>
