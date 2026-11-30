@@ -190,3 +190,24 @@ export const cachedSeasonRanks = unstable_cache(
   ["season-ranks"],
   { revalidate: 3600 }
 );
+
+const LEADERBOARD_TTL_MS = 5 * 60_000;
+
+const leaderboardForSlot = unstable_cache(
+  async (seasonId: SeasonId, slot: number): Promise<LeaderboardEntry[]> => {
+    void slot; // only part of the cache key
+    return rankSeason(seasonId, Infinity, new Date(), true);
+  },
+  ["leaderboard"],
+  { revalidate: 3600 }
+);
+
+/**
+ * The live leaderboard, rebuilt at most every five minutes (one build reads the
+ * whole club's history, ~1.7 MB). The time slot is part of the key because
+ * `revalidate` alone serves the old table to the first visitor after a quiet
+ * spell — the morning after a play day would open on yesterday's ranking.
+ */
+export function cachedLeaderboard(now: Date = new Date()): Promise<LeaderboardEntry[]> {
+  return leaderboardForSlot(currentSeason(now).id, Math.floor(now.getTime() / LEADERBOARD_TTL_MS));
+}

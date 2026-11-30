@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { isAdmin } from "@/lib/adminAuth";
-import { loadMissionSummary, missionSummaryOpen, MIN_GAMES, type MissionSummary } from "@/lib/missionSummary";
+import { cachedMissionSummary, missionSummaryOpen, MIN_GAMES, type MissionSummary } from "@/lib/missionSummary";
 import SummaryBoard from "./SummaryBoard";
 import AwardPresenter from "./AwardPresenter";
 
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function MissionSummaryPage() {
   const [open, admin] = await Promise.all([missionSummaryOpen(), isAdmin()]);
   const visible = open || admin;
-  const summary: MissionSummary | null = visible ? await loadMissionSummary() : null;
+  const summary: MissionSummary | null = visible ? await cachedMissionSummary() : null;
   // Award mode reads the EXP section last: the season's top prize closes the show.
   const shows = summary ? [...summary.categories, summary.exp] : [];
 

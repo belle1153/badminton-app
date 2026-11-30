@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { loadLeaderboard, type LeaderboardEntry } from "@/lib/leaderboard";
+import { cachedLeaderboard, type LeaderboardEntry } from "@/lib/leaderboard";
 import QuestBoard from "./QuestBoard";
 import { missionSummaryOpen } from "@/lib/missionSummary";
 import { currentSeason } from "@/lib/seasons";
@@ -56,7 +56,7 @@ function Avatar({
 }
 
 export default async function LeaderboardPage() {
-  const [top, summaryOpen] = await Promise.all([loadLeaderboard(), missionSummaryOpen()]);
+  const [top, summaryOpen] = await Promise.all([cachedLeaderboard(), missionSummaryOpen()]);
   const season = currentSeason();
   const firstSeason = season.start == null;
 

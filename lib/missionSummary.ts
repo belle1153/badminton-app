@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import {
   buildPlayerProgress,
@@ -13,8 +14,8 @@ import { inSeason, seasonById, type SeasonId } from "@/lib/seasons";
  * category, over Season 1's play history only — so it stops changing once
  * Season 2 begins (bar an admin editing an old result).
  *
- * Computed on every read like the leaderboard: results can be edited, so a
- * stored summary would drift. Only win rate is limited to players with at least
+ * Computed from history rather than stored: results can be edited, so a stored
+ * summary would drift. The page reads it through an hour-long cache. Only win rate is limited to players with at least
  * MIN_GAMES games, so one lucky evening cannot top it; every other category
  * counts everyone.
  */
@@ -220,6 +221,12 @@ export async function loadMissionSummary(): Promise<MissionSummary> {
     categories: summarize(totals),
   };
 }
+
+/** What the page shows: a build reads the whole club's history (~2.8 MB) and
+ *  Season 1 is over, so it is kept for an hour. */
+export const cachedMissionSummary = unstable_cache(() => loadMissionSummary(), ["mission-summary"], {
+  revalidate: 3600,
+});
 
 /** Whether players can see the summary page (admins always can). */
 export async function missionSummaryOpen(): Promise<boolean> {
