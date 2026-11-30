@@ -64,7 +64,7 @@ export function rankPlayers<T extends RankableRow>(rows: T[]): (T & { rank: numb
  * roughly 160 round trips for the current roster.
  */
 async function loadRoster(now: Date) {
-  const [signUps, clubDays, athletes, questExp] = await Promise.all([
+  const [signUps, clubDays, athletes, withPhoto, questExp] = await Promise.all([
     prisma.signUp.findMany({
       // Withdrawn rows too: they carry the Season 2 withdrawal penalty.
       where: { athleteId: { not: null } },
@@ -72,8 +72,11 @@ async function loadRoster(now: Date) {
     }),
     loadClubPlayDays(),
     prisma.athlete.findMany({
-      select: { id: true, name: true, photoUrl: true, updatedAt: true },
+      select: { id: true, name: true, updatedAt: true },
     }),
+    // Only who has a photo: photoUrl holds the whole image as a data URL, and
+    // reading everyone's on each view burns the database's transfer quota.
+    prisma.athlete.findMany({ where: { photoUrl: { not: null } }, select: { id: true } }),
     loadQuestExpByAthleteBySeason(now),
   ]);
 
@@ -87,8 +90,9 @@ async function loadRoster(now: Date) {
 
   // The same seasoned calculation the profile uses — computing EXP separately
   // here is how the two drifted apart when badges started paying out.
-  const byId = new Map(athletes.map((a) => [a.id, a]));
-  const out: { athlete: (typeof athletes)[number]; seasoned: SeasonedProgress }[] = [];
+  const photoIds = new Set(withPhoto.map((a) => a.id));
+  const byId = new Map(athletes.map((a) => [a.id, { ...a, hasPhoto: photoIds.has(a.id) }]));
+  const out: { athlete: (typeof athletes)[number] & { hasPhoto: boolean }; seasoned: SeasonedProgress }[] = [];
   for (const [athleteId, playerSignUps] of byAthlete) {
     const athlete = byId.get(athleteId);
     if (!athlete) continue;
@@ -147,7 +151,7 @@ async function rankSeason(
         rank: r.rank,
         athleteId: r.athleteId,
         name: r.name,
-        hasPhoto: athlete.photoUrl != null,
+        hasPhoto: athlete.hasPhoto,
         photoVersion: athlete.updatedAt.getTime(),
         exp: r.exp,
         level: level.level,
