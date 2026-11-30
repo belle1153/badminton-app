@@ -79,10 +79,10 @@ export default async function PlayerProfilePage({
   const pastSeason = startedSeasons().length > 1 ? startedSeasons()[0] : null;
   // Quest EXP is scored once and shared by the quest cards and the totals.
   const questsP = loadPlayerQuests(id);
-  const [playerQuests, upcomingAll, stats, recent, seasoned, pastRanks] = await Promise.all([
+  const [playerQuests, upcomingAll, games, recent, seasoned, pastRanks] = await Promise.all([
     questsP,
     loadQuests(true),
-    loadPlayerGames(id).then((games) => computePlayerStats(games)),
+    loadPlayerGames(id),
     loadPlayerMatchHistory(id, 10),
     questsP.then((q) => loadSeasonedProgress(id, q.expBySeason)),
     pastSeason ? cachedSeasonRanks(pastSeason.id) : Promise.resolve(null),
@@ -94,11 +94,17 @@ export default async function PlayerProfilePage({
   // what's coming (the in-window `quests` above hides them until they open).
   const upcoming = upcomingQuests(upcomingAll, new Date());
 
-  // Level is lifetime; EXP and coins are the current season's. Career stats
-  // (days, games, wins) stay lifetime — they are a record, not a mission score.
+  // Level, partners and first/last played are lifetime; EXP, coins and the
+  // days/games/results tiles are the current season's.
   const level = seasoned.level;
   const progress = seasoned.current.progress;
-  const seasonLabel = seasoned.current.season.label;
+  const season = seasoned.current.season;
+  const seasonLabel = season.label;
+  const stats = computePlayerStats(games);
+  const seasonStats = computePlayerStats(games, {
+    from: season.start ?? undefined,
+    to: season.end ?? undefined,
+  });
   const multiSeason = seasoned.seasons.length > 1;
   const theme = level.theme;
 
@@ -290,22 +296,29 @@ export default async function PlayerProfilePage({
               <span className="font-[family-name:var(--font-pixel-display)] text-[10px]">&gt;</span>
             </Link>
 
-            <section className="grid grid-cols-3 gap-2">
-              <Stat value={String(stats.days)} label="วันที่มาเล่น" />
-              <Stat value={String(stats.games)} label="เกมที่เล่น" />
+            <section className="flex flex-col gap-2">
+              <h2 className="text-sm font-bold text-[#f2e3e3]">
+                สถิติ <span className="text-[11px] font-normal text-[#c49a9a]">· {seasonLabel}</span>
+              </h2>
+              <div className="grid grid-cols-3 gap-2">
+              <Stat value={String(seasonStats.days)} label="วันที่มาเล่น" />
+              <Stat value={String(seasonStats.games)} label="เกมที่เล่น" />
               <Stat
-                value={stats.winRate != null ? `${stats.winRate}%` : "—"}
+                value={seasonStats.winRate != null ? `${seasonStats.winRate}%` : "—"}
                 label="อัตราชนะ"
                 color={theme.accent}
               />
+              </div>
             </section>
 
             <section className="flex flex-col gap-2">
-              <h2 className="text-sm font-bold text-[#f2e3e3]">ผลการเล่น</h2>
+              <h2 className="text-sm font-bold text-[#f2e3e3]">
+                ผลการเล่น <span className="text-[11px] font-normal text-[#c49a9a]">· {seasonLabel}</span>
+              </h2>
               <div className="grid grid-cols-3 gap-2">
-                <Stat value={String(stats.wins)} label="ชนะ" color="#6fdc9a" />
-                <Stat value={String(stats.losses)} label="แพ้" />
-                <Stat value={String(stats.draws)} label="เสมอ" color="#e8b93a" />
+                <Stat value={String(seasonStats.wins)} label="ชนะ" color="#6fdc9a" />
+                <Stat value={String(seasonStats.losses)} label="แพ้" />
+                <Stat value={String(seasonStats.draws)} label="เสมอ" color="#e8b93a" />
               </div>
             </section>
 
