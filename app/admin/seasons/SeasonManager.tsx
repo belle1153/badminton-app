@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { thaiSeasonDate } from "@/lib/seasons";
+import { SEASON_THEMES, seasonTheme } from "@/lib/seasonThemes";
+import ThemePicker from "./ThemePicker";
 
 export interface SeasonView {
   id: number;
@@ -14,6 +16,10 @@ export interface SeasonView {
   lastDay: string | null;
   status: "ended" | "running" | "upcoming";
   summaryOpen: boolean;
+  /** Palette key. */
+  theme: string;
+  /** The player pages wear (or will wear) this season's palette. */
+  themed: boolean;
 }
 
 /** What a button is about to do, held until the admin confirms it. */
@@ -44,6 +50,12 @@ export default function SeasonManager({ seasons, today }: { seasons: SeasonView[
   const [error, setError] = useState<{ at: "new" | number; text: string } | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
   const [newStart, setNewStart] = useState("");
+  // Which season's palette is open, and the one being tried on there.
+  const [dressing, setDressing] = useState<{ id: number; theme: string } | null>(null);
+  // A new season starts on a palette no season has worn yet.
+  const unworn = SEASON_THEMES.find((t) => !seasons.some((s) => s.theme === t.key)) ?? SEASON_THEMES[0];
+  const [newTheme, setNewTheme] = useState<string | null>(null);
+  const nextTheme = newTheme ?? unworn.key;
 
   async function send(at: "new" | number, p: Pending) {
     setBusy(true);
@@ -57,6 +69,8 @@ export default function SeasonManager({ seasons, today }: { seasons: SeasonView[
       if (res.ok) {
         setEditing(null);
         setNewStart("");
+        setNewTheme(null);
+        setDressing(null);
       } else {
         const j = (await res.json().catch(() => ({}))) as { error?: string };
         setError({ at, text: j.error ?? "บันทึกไม่สำเร็จ" });
@@ -104,6 +118,23 @@ export default function SeasonManager({ seasons, today }: { seasons: SeasonView[
             ตั้ง {last.label} ไว้แล้ว เริ่ม {thai(last.start!)} · แก้วันหรือยกเลิกได้ด้านล่าง
           </p>
         ) : (
+          <>
+          <details className="rounded-lg border border-gray-200 p-3">
+            <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+              <Swatch theme={nextTheme} /> โทนสี: <b>{seasonTheme(nextTheme).label}</b>
+              <span className="ml-auto text-brand-700 underline">เลือก / ดูตัวอย่าง</span>
+            </summary>
+            <div className="pt-3">
+              <ThemePicker
+                value={nextTheme}
+                onChange={(t) => {
+                  setNewTheme(t);
+                  setPending(null);
+                }}
+                label={`Season ${last.id + 1}`}
+              />
+            </div>
+          </details>
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-sm">
               วันเริ่ม
@@ -128,13 +159,14 @@ export default function SeasonManager({ seasons, today }: { seasons: SeasonView[
                     (last.lastDay ? "" : ` และ ${last.label} จบก่อนหน้านั้น 1 วัน`) +
                     (newStart < today ? " · วันนี้เลยวันเริ่มแล้ว แต้มที่ได้ตั้งแต่วันนั้นจะย้ายไป Season ใหม่ทันที" : ""),
                   method: "POST",
-                  body: { start: newStart },
+                  body: { start: newStart, theme: nextTheme },
                 })
               }
             >
               เริ่ม Season ใหม่
             </button>
           </div>
+          </>
         )}
         {footer("new")}
       </section>
@@ -227,6 +259,40 @@ export default function SeasonManager({ seasons, today }: { seasons: SeasonView[
             </div>
           )}
 
+          {s.themed && (
+            <div className="flex flex-col gap-3 border-t border-gray-100 pt-3">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <Swatch theme={s.theme} /> โทนสี: <b>{seasonTheme(s.theme).label}</b>
+                {dressing?.id !== s.id && (
+                  <button type="button" className={`${PLAIN} ml-auto`} disabled={busy} onClick={() => setDressing({ id: s.id, theme: s.theme })}>
+                    เปลี่ยน / ดูตัวอย่าง
+                  </button>
+                )}
+              </div>
+              {dressing?.id === s.id && (
+                <>
+                  <ThemePicker value={dressing.theme} onChange={(theme) => setDressing({ id: s.id, theme })} label={s.label} />
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className={PRIMARY}
+                      disabled={busy || dressing.theme === s.theme}
+                      onClick={() => send(s.id, { text: "", method: "PATCH", body: { id: s.id, theme: dressing.theme } })}
+                    >
+                      ใช้สีนี้กับ {s.label}
+                    </button>
+                    <button type="button" className={PLAIN} disabled={busy} onClick={() => setDressing(null)}>
+                      ไม่เปลี่ยน
+                    </button>
+                  </div>
+                  {s.status === "upcoming" && (
+                    <p className="text-xs text-gray-500">ผู้เล่นเห็นสีนี้ตั้งแต่วันที่ {thai(s.start!)}</p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
           {s.status !== "upcoming" && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-gray-100 pt-3">
               <label className="flex min-h-11 items-center gap-2 text-sm">
@@ -253,6 +319,10 @@ export default function SeasonManager({ seasons, today }: { seasons: SeasonView[
       ))}
     </>
   );
+}
+
+function Swatch({ theme }: { theme: string }) {
+  return <span className="h-6 w-10 shrink-0 rounded" style={{ background: seasonTheme(theme).vars["--m-swatch"] }} />;
 }
 
 function EditDates({

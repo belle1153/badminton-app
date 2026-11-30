@@ -21,6 +21,9 @@ export default async function SeasonsAdminPage() {
     lastDay: s.end ? day(lastDay(s.end)) : null,
     status: s.id > current ? "upcoming" : hasEnded(s, now) ? "ended" : "running",
     summaryOpen: s.summaryOpen,
+    theme: s.theme,
+    // Finished seasons have no page left that wears their colours.
+    themed: s.id >= current,
   }));
 
   return (

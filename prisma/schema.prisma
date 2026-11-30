@@ -170,6 +170,8 @@ model MissionSeason {
   startDate   DateTime?
   endDate     DateTime?
   summaryOpen Boolean   @default(false)
+  // Colour palette, a key in lib/seasonThemes.ts.
+  theme       String    @default("ruby")
 }
 
 model AppSettings {

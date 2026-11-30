@@ -7,6 +7,7 @@ import { isAdmin } from "@/lib/adminAuth";
 import { latestSummary } from "@/lib/missionSummary";
 import AnnouncementCarousel from "./AnnouncementCarousel";
 import MyStatsCard from "./MyStatsCard";
+import SeasonThemeScope from "./SeasonThemeScope";
 
 // Always read fresh data — without this the page is frozen at build time.
 export const dynamic = "force-dynamic";
@@ -85,15 +86,17 @@ export default async function Home() {
         </div>
 
         <div className="grid grid-cols-2 gap-4">
+          <SeasonThemeScope>
           <MyStatsCard />
           <Link
             href="/leaderboard"
-            className="rounded-2xl border-2 border-(--m-line-strong) m-panel p-6 flex flex-col items-center gap-1.5 text-center shadow-[0_0_16px_rgba(220,38,38,0.4)] hover:border-red-400 hover:shadow-[0_0_22px_rgba(220,38,38,0.6)] transition"
+            className="rounded-2xl border-2 border-(--m-line-strong) m-panel p-6 flex flex-col items-center gap-1.5 text-center shadow-[0_0_16px_color-mix(in_srgb,var(--m-line)_55%,transparent)] hover:border-(--m-link) hover:shadow-[0_0_22px_var(--m-line)] transition"
           >
             <span className="text-4xl">🏆</span>
-            <span className="font-bold text-lg text-red-300">อันดับโคตรตึง!</span>
+            <span className="font-bold text-lg text-(--m-link)">อันดับโคตรตึง!</span>
             <span className="text-xs text-(--m-muted)">อันดับทุกคนในก๊วน</span>
           </Link>
+          </SeasonThemeScope>
         </div>
 
         {summary && (

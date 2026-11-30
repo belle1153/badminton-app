@@ -11,6 +11,8 @@
  *
  * Seasons are always listed oldest first, with ids rising in the same order.
  */
+import { DEFAULT_THEME } from "@/lib/seasonThemes";
+
 export type SeasonId = number;
 
 export interface Season {
@@ -26,6 +28,8 @@ export interface Season {
   payWithdrawExp: boolean;
   /** Players can see this season's summary page. */
   summaryOpen: boolean;
+  /** Colour palette, a key in lib/seasonThemes.ts. */
+  theme: string;
 }
 
 export const SEASON_2_START = new Date(Date.UTC(2026, 10, 30));
@@ -34,8 +38,8 @@ export const SEASON_2_START = new Date(Date.UTC(2026, 10, 30));
  *  a season's dates must not charge withdrawals made before the rule existed. */
 export const PAY_WITHDRAW_FROM = new Date(SEASON_2_START.getTime() - 7 * 3_600_000);
 
-export function makeSeason(id: SeasonId, start: Date | null, end: Date | null, summaryOpen = false): Season {
-  return { id, label: `Season ${id}`, start, end, payWithdrawExp: id >= 2, summaryOpen };
+export function makeSeason(id: SeasonId, start: Date | null, end: Date | null, summaryOpen = false, theme = DEFAULT_THEME): Season {
+  return { id, label: `Season ${id}`, start, end, payWithdrawExp: id >= 2, summaryOpen, theme };
 }
 
 /** The seasons as they were before the admin page existed: what the app uses
@@ -131,11 +135,11 @@ export function editSeason(seasons: Season[], id: SeasonId, start: Date | null, 
 }
 
 /** Adds the next season; one with no end set ends the day before it starts. */
-export function addSeason(seasons: Season[], start: Date): SeasonEdit {
+export function addSeason(seasons: Season[], start: Date, theme = DEFAULT_THEME): SeasonEdit {
   const out = seasons.map((s) => ({ ...s }));
   const last = out[out.length - 1];
   if (!last.end) last.end = start;
-  out.push(makeSeason(last.id + 1, start, null));
+  out.push(makeSeason(last.id + 1, start, null, false, theme));
   const error = seasonError(out);
   return error ? { error } : { seasons: out };
 }

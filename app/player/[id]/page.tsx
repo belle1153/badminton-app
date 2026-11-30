@@ -298,7 +298,7 @@ export default async function PlayerProfilePage({
 
             <Link
               href={`/player/${id}/history`}
-              className="flex items-center justify-between rounded border border-(--m-line) bg-(--m-panel) px-3.5 py-2.5 text-[13px] font-semibold text-(--m-soft) hover:border-[#ff4d5e] hover:text-white"
+              className="flex items-center justify-between rounded border border-(--m-line) bg-(--m-panel) px-3.5 py-2.5 text-[13px] font-semibold text-(--m-soft) hover:border-(--m-line-strong) hover:text-white"
             >
               <span>📜 ประวัติการเก็บแต้ม</span>
               <span className="font-[family-name:var(--font-pixel-display)] text-[10px]">&gt;</span>

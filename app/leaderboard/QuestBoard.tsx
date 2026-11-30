@@ -23,7 +23,7 @@ export default async function QuestBoard() {
       className="flex items-center gap-3 rounded border px-3 py-2.5"
       style={{
         borderColor: kind === "active" ? "var(--m-line-strong)" : "var(--m-line)",
-        background: kind === "active" ? "linear-gradient(90deg, #8f2834, var(--m-panel))" : "var(--m-panel)",
+        background: kind === "active" ? "linear-gradient(90deg, var(--m-hover), var(--m-panel))" : "var(--m-panel)",
       }}
     >
       <span className="text-xl leading-none">{q.icon}</span>
@@ -43,7 +43,7 @@ export default async function QuestBoard() {
           className="rounded-full px-2 py-0.5 text-[10px] font-medium"
           style={
             kind === "active"
-              ? { background: "rgba(255,77,94,.2)", color: "var(--m-link)" }
+              ? { background: "var(--m-inset)", color: "var(--m-link)" }
               : { background: "var(--m-hover)", color: "var(--m-muted)" }
           }
         >

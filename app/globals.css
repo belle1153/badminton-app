@@ -24,13 +24,15 @@
   --color-brand-900: #0b1c30;
 }
 
-/* มิชชั่นโคตรตึง pages: a ruby ground lit from the top, burgundy cards, rose
+/* Defaults = the ruby palette; a season can wear another (lib/seasonThemes.ts).
+   มิชชั่นโคตรตึง pages: a ruby ground lit from the top, burgundy cards, rose
    edges. Cards stay deep enough for the rank colours (which never change) to
    read on them. */
 :root {
   --m-page: radial-gradient(ellipse 120% 340px at 50% 0, #f0743c70, transparent),
     linear-gradient(180deg, #c0303a 0, #a31f33 520px, #7f162f 100%) #7f162f;
   --m-hero: linear-gradient(150deg, #a3303a, #741830 50%, #4c0f30);
+  --m-card: linear-gradient(160deg, #892435, #5e122e);
   --m-panel: #691528;
   --m-inset: #500e24;
   --m-well: #3d081b;
@@ -45,7 +47,7 @@
   --m-link: #ffc2a3;
 }
 .m-panel {
-  background: linear-gradient(160deg, #892435, #5e122e);
+  background: var(--m-card);
 }
 
 body {

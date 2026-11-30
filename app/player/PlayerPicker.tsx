@@ -73,7 +73,7 @@ export default function PlayerPicker({ seasonLine }: { seasonLine: string }) {
       {myId && (
         <Link
           href={`/player/${myId}`}
-          className="rounded-lg border-2 border-red-400 bg-(--m-panel) px-4 py-3 text-sm font-medium text-red-100 hover:border-red-300"
+          className="rounded-lg border-2 border-(--m-line-strong) bg-(--m-panel) px-4 py-3 text-sm font-medium text-(--m-soft) hover:border-(--m-link)"
         >
           ⭐ ไปที่สถิติของฉัน
         </Link>

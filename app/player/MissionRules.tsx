@@ -77,19 +77,19 @@ export default function MissionRules({ seasonLine }: { seasonLine: string }) {
   const wholeSetExp = allBadges.reduce((n, b) => n + RARITY_EXP[rarityFor(b.target)], 0);
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border-2 border-(--m-line-strong) m-panel p-5 text-stone-200 shadow-[0_0_16px_rgba(220,38,38,0.4)]">
+    <section className="flex flex-col gap-4 rounded-2xl border-2 border-(--m-line-strong) m-panel p-5 text-stone-200 shadow-[0_0_16px_color-mix(in_srgb,var(--m-line)_55%,transparent)]">
       <div className="flex flex-col gap-1.5">
-        <h2 className="text-lg font-bold text-red-300">ภารกิจ &quot;Mission โคตรตึง!&quot; 🚀🏸🏆</h2>
+        <h2 className="text-lg font-bold text-(--m-link)">ภารกิจ &quot;Mission โคตรตึง!&quot; 🚀🏸🏆</h2>
         <p className="text-sm text-(--m-soft)">
           เล่นแบดที่ก๊วนแล้วเก็บคะแนน EXP และเหรียญสะสม เพิ่ม Level ของตัวเอง ลุ้นรับรางวัล 🎉
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-bold text-red-200">🔸 กติกาง่ายๆ</h3>
+        <h3 className="text-sm font-bold text-(--m-link)">🔸 กติกาง่ายๆ</h3>
         <ul className="flex flex-col gap-1.5 text-[13px] text-(--m-soft)">
           <li className="flex gap-2">
-            <span className="text-red-400">•</span>
+            <span className="text-(--m-line-strong)">•</span>
             <span>
               ลงชื่อมาเล่นผ่านแอป Tua Tueng Go! —{" "}
               <strong className="text-stone-100">ใช้ชื่อเดิมทุกครั้ง</strong> ระบบจะดึงประวัติเดิมให้
@@ -97,32 +97,32 @@ export default function MissionRules({ seasonLine }: { seasonLine: string }) {
             </span>
           </li>
           <li className="flex gap-2">
-            <span className="text-red-400">•</span>
+            <span className="text-(--m-line-strong)">•</span>
             <span>ยิ่งมาเล่นและลงสนามบ่อย ยิ่งได้ EXP และเหรียญ ทำให้อัพ Level เร็วขึ้น</span>
           </li>
           <li className="flex gap-2">
-            <span className="text-red-400">•</span>
+            <span className="text-(--m-line-strong)">•</span>
             <span>
               <strong className="text-stone-100">Level ไม่เกี่ยวกับระดับมือ</strong> (RK BG N S P) —
               วัดจากความขยันมาเล่นเป็นหลัก
             </span>
           </li>
           <li className="flex gap-2">
-            <span className="text-red-400">•</span>
+            <span className="text-(--m-line-strong)">•</span>
             <span>
               <strong className="text-stone-100">EXP และเหรียญเริ่มนับใหม่ทุก Season</strong> — Level
               สะสมต่อ ไม่ลด · ของ Season ก่อนยังดูได้ในโปรไฟล์
             </span>
           </li>
           <li className="flex gap-2">
-            <span className="text-red-400">•</span>
+            <span className="text-(--m-line-strong)">•</span>
             <span>สมาชิก Top 5 จะได้รับรางวัลจากก๊วนตัวตึง 🏆</span>
           </li>
         </ul>
       </div>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-bold text-red-200">🔹 คะแนน EXP ได้จาก...</h3>
+        <h3 className="text-sm font-bold text-(--m-link)">🔹 คะแนน EXP ได้จาก...</h3>
         <ul className="flex flex-col divide-y divide-(--m-line)/60 rounded-lg border border-(--m-line) bg-(--m-inset)">
           {rules.map((r) => (
             <li key={r.label} className="flex items-center gap-3 px-3 py-2 text-[13px]">
@@ -136,7 +136,7 @@ export default function MissionRules({ seasonLine }: { seasonLine: string }) {
           ))}
         </ul>
         <div className="flex flex-col gap-1.5 rounded-lg border border-(--m-line) bg-(--m-inset) px-3 py-2.5">
-          <p className="text-[11px] font-semibold text-red-200">
+          <p className="text-[11px] font-semibold text-(--m-link)">
             ตัวอย่าง &quot;คู่ที่ไม่เคยเล่นด้วย&quot;
           </p>
           <p className="text-[11px] leading-relaxed text-(--m-muted)">
@@ -161,7 +161,7 @@ export default function MissionRules({ seasonLine }: { seasonLine: string }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-bold text-red-200">
+        <h3 className="text-sm font-bold text-(--m-link)">
           🏅 ระดับเหรียญ — มี {tiers.length} ระดับ ({allBadges.length} เหรียญ)
         </h3>
         <ul className="flex flex-col divide-y divide-(--m-line)/60 rounded-lg border border-(--m-line) bg-(--m-inset)">
@@ -206,7 +206,7 @@ export default function MissionRules({ seasonLine }: { seasonLine: string }) {
         <p className="text-[13px] text-(--m-soft)">
           🗓 {seasonLine}
         </p>
-        <p className="text-[13px] text-red-300">😄 มาเก็บเลเวลไปด้วยกันนะครับ 🥰</p>
+        <p className="text-[13px] text-(--m-link)">😄 มาเก็บเลเวลไปด้วยกันนะครับ 🥰</p>
       </div>
     </section>
   );
