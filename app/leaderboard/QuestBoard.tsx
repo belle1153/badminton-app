@@ -54,7 +54,7 @@ export default async function QuestBoard() {
   );
 
   return (
-    <section className="flex flex-col gap-2">
+    <section className="flex flex-col gap-2 lg:min-w-[300px] lg:flex-[2]">
       <h2 className="text-sm font-bold text-[#fbf1f1]">🎯 เควสของก๊วน</h2>
       <p className="-mt-1 text-[11px] text-(--m-muted)">ทำสำเร็จรับ EXP เพิ่ม · ระบบคิดผู้ผ่านให้เอง</p>
       <div className="flex flex-col gap-2">

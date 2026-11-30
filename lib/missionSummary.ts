@@ -135,7 +135,7 @@ export function summarize(players: PlayerTotals[]): SummaryCategory[] {
 
 /**
  * The EXP section: everyone placed EXP_TOP or better. Places come from the
- * leaderboard's own ranking (shared places, then a gap: 1, 2, 2, 4) rather
+ * leaderboard's own ranking (Season 1 leaves a gap after a tie: 1, 2, 2, 4) rather
  * than this page's dense ranks, so every number matches what the leaderboard
  * showed when the season ended.
  */

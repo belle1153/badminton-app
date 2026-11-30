@@ -32,14 +32,17 @@ export interface RankableRow {
 }
 
 /**
- * Orders players and assigns places. Ties share a place (two firsts, then a
- * third) so nobody is put below someone they're level with on an arbitrary
+ * Orders players and assigns places. Ties share a place so nobody is put below someone they're level with on an arbitrary
  * tiebreak — with a roster this small, an unexplained ordering between equals
  * is the kind of thing people notice.
  *
+ * The place after a tie is the next number (1, 2, 2, 3), so there is always a
+ * third. `skipTied` is the older rule (1, 2, 2, 4), kept for Season 1 only: its
+ * places were announced and its prizes given under it.
+ *
  * EXP decides, then days played, then games, then name for a stable order.
  */
-export function rankPlayers<T extends RankableRow>(rows: T[]): (T & { rank: number })[] {
+export function rankPlayers<T extends RankableRow>(rows: T[], skipTied = false): (T & { rank: number })[] {
   const sorted = [...rows].sort(
     (a, b) =>
       b.exp - a.exp ||
@@ -52,7 +55,7 @@ export function rankPlayers<T extends RankableRow>(rows: T[]): (T & { rank: numb
   let lastExp: number | null = null;
   let lastRank = 0;
   sorted.forEach((row, i) => {
-    const rank = lastExp != null && row.exp === lastExp ? lastRank : i + 1;
+    const rank = lastExp != null && row.exp === lastExp ? lastRank : skipTied ? i + 1 : lastRank + 1;
     lastExp = row.exp;
     lastRank = rank;
     out.push({ ...row, rank });
@@ -146,7 +149,7 @@ async function rankSeason(
     });
   }
 
-  return rankPlayers(rows)
+  return rankPlayers(rows, seasonId === 1)
     .filter((r) => r.rank <= maxRank)
     .map((r) => {
       const { athlete, s, season } = picked.get(r.athleteId)!;

@@ -19,9 +19,9 @@ export const dynamic = "force-dynamic";
 /** Podium metals, tallest block first. Deliberately not the rank colours: a
  *  podium reads as gold/silver/bronze regardless of anyone's level. */
 const PLACE = [
-  { h: "h-28", metal: "#ffcf4d", dim: "#6b4f16", label: "1" },
-  { h: "h-20", metal: "#cfd8e3", dim: "#4a5563", label: "2" },
-  { h: "h-16", metal: "#e0955a", dim: "#5c3a1c", label: "3" },
+  { h: "h-28 lg:h-40", metal: "#ffcf4d", dim: "#6b4f16", label: "1" },
+  { h: "h-20 lg:h-28", metal: "#cfd8e3", dim: "#4a5563", label: "2" },
+  { h: "h-16 lg:h-20", metal: "#e0955a", dim: "#5c3a1c", label: "3" },
 ] as const;
 
 function Avatar({
@@ -36,7 +36,7 @@ function Avatar({
   return (
     <div
       className="box-border shrink-0 rounded-full p-0.5"
-      style={{ width: size, height: size, border: `3px solid ${ring}`, boxShadow: `0 0 12px ${ring}88` }}
+      style={{ width: `calc(${size}px * var(--podium-scale, 1))`, height: `calc(${size}px * var(--podium-scale, 1))`, border: `3px solid ${ring}`, boxShadow: `0 0 12px ${ring}88` }}
     >
       {entry.hasPhoto ? (
         // Plain <img>: the photo API is versioned with a query string, which
@@ -69,7 +69,7 @@ export default async function LeaderboardPage() {
     { place: 2, holders: holdersOf(2) },
     { place: 1, holders: holdersOf(1) },
     { place: 3, holders: holdersOf(3) },
-  ].filter((p) => p.holders.length > 0);
+  ];
   const rest = top.filter((e) => e.rank > 3);
   // Below the podium a place can still be shared. Mark those "=4" so a repeated
   // number reads as a genuine tie rather than a mistake.
@@ -84,7 +84,7 @@ export default async function LeaderboardPage() {
         background: "var(--m-page)",
       }}
     >
-      <main className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-3.5 pb-10 pt-4">
+      <main className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-3.5 pb-10 pt-4 md:max-w-[720px] lg:max-w-[1280px] lg:px-8">
         <Link
           href="/"
           className="flex items-center gap-1.5 self-start text-[13px] font-semibold text-white hover:underline"
@@ -120,8 +120,11 @@ export default async function LeaderboardPage() {
           </Link>
         )}
 
+        {/* Phone: podium, list, quests, one under the other. Desktop: quests sit
+            beside the podium and the list runs the full width below in columns. */}
+        <div className="flex flex-col gap-5 lg:flex-row lg:flex-wrap">
         {top.length === 0 ? (
-          <p className="rounded border-2 border-(--m-line) bg-(--m-panel) p-4 text-[13px] text-(--m-muted)">
+          <p className="rounded lg:min-w-[400px] lg:flex-[3] border-2 border-(--m-line) bg-(--m-panel) p-4 text-[13px] text-(--m-muted)">
             {firstSeason
               ? "ยังไม่มีใครมีสถิติ — อันดับจะขึ้นหลังมีเกมที่เล่นจบครับ"
               : `${season.label} เพิ่งเริ่ม — อันดับจะขึ้นหลังมีเกมที่เล่นจบครับ`}
@@ -129,7 +132,7 @@ export default async function LeaderboardPage() {
         ) : (
           <>
             {/* Podium — one block per place, everyone tied stands on it */}
-            <section className="pixel-frame m-panel flex items-end justify-center gap-2 border-2 border-(--m-line) px-3 pt-4">
+            <section className="pixel-frame m-panel flex items-end justify-center gap-2 border-2 border-(--m-line) px-3 pt-4 lg:min-w-[400px] lg:flex-[3] lg:gap-4 lg:px-8 lg:pt-6 lg:[--podium-scale:1.4]">
               {podium.map(({ place, holders }) => {
                 const style = PLACE[place - 1];
                 const isFirst = place === 1;
@@ -148,7 +151,7 @@ export default async function LeaderboardPage() {
                           className="flex max-w-full flex-col items-center gap-1"
                         >
                           <Avatar entry={entry} size={size} ring={style.metal} />
-                          <span className="max-w-[72px] truncate text-[11px] font-semibold text-[#f2e3e3]">
+                          <span className="max-w-[72px] truncate text-[11px] lg:max-w-[140px] lg:text-sm font-semibold text-[#f2e3e3]">
                             {entry.name}
                           </span>
                         </Link>
@@ -156,10 +159,10 @@ export default async function LeaderboardPage() {
                     </div>
 
                     <span
-                      className="font-[family-name:var(--font-pixel-display)] text-[10px]"
+                      className="font-[family-name:var(--font-pixel-display)] text-[10px] lg:text-sm"
                       style={{ color: style.metal }}
                     >
-                      {holders[0].exp.toLocaleString()}
+                      {holders[0]?.exp.toLocaleString() ?? "—"}
                     </span>
 
                     <div
@@ -183,12 +186,12 @@ export default async function LeaderboardPage() {
 
             {/* 4th place down to the last player with EXP */}
             {rest.length > 0 && (
-              <section className="flex flex-col rounded border border-(--m-line) bg-(--m-panel)">
+              <section className="rounded border border-(--m-line) bg-(--m-panel) lg:order-1 lg:w-full lg:columns-2 lg:gap-0 lg:[column-rule:1px_solid_var(--m-line)] xl:columns-3">
                 {rest.map((entry) => (
                   <Link
                     key={entry.athleteId}
                     href={`/player/${entry.athleteId}`}
-                    className="flex items-center gap-3 border-b border-(--m-line) px-3 py-2.5 last:border-b-0 hover:bg-(--m-hover)"
+                    className="flex break-inside-avoid items-center gap-3 border-b border-(--m-line) px-3 py-2.5 last:border-b-0 hover:bg-(--m-hover)"
                   >
                     {/* Wide enough for "=100" — three digits plus the tie marker. */}
                     <span className="w-11 shrink-0 font-[family-name:var(--font-pixel-display)] text-[11px] text-(--m-faint)">
@@ -212,13 +215,14 @@ export default async function LeaderboardPage() {
               </section>
             )}
 
-            <p className="text-[11px] text-(--m-muted)">
+            <p className="text-[11px] text-(--m-muted) lg:order-2 lg:w-full">
               EXP มาจากการมาเล่นและลงสนามจริง — คนละเรื่องกับระดับมือ · คะแนนเท่ากันได้อันดับเท่ากัน
             </p>
           </>
         )}
 
         <QuestBoard />
+        </div>
       </main>
     </div>
   );

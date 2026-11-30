@@ -18,12 +18,16 @@ describe("rankPlayers", () => {
 
   it("gives tied players the same place", () => {
     const ranked = rankPlayers([p("A", 300), p("B", 300), p("C", 100)]);
-    expect(ranked.map((r) => r.rank)).toEqual([1, 1, 3]);
+    expect(ranked.map((r) => r.rank)).toEqual([1, 1, 2]);
   });
 
-  it("skips the places consumed by a tie", () => {
-    // Three-way tie for first means the next player is 4th, not 2nd.
-    const ranked = rankPlayers([p("A", 300), p("B", 300), p("C", 300), p("D", 50)]);
+  it("always has a third place after a tie for second", () => {
+    const ranked = rankPlayers([p("A", 455), p("B", 430), p("C", 430), p("D", 400)]);
+    expect(ranked.map((r) => r.rank)).toEqual([1, 2, 2, 3]);
+  });
+
+  it("Season 1's rule skips the places consumed by a tie", () => {
+    const ranked = rankPlayers([p("A", 300), p("B", 300), p("C", 300), p("D", 50)], true);
     expect(ranked.map((r) => r.rank)).toEqual([1, 1, 1, 4]);
   });
 
