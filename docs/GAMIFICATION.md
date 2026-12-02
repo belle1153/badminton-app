@@ -63,8 +63,10 @@ rules list drifts the moment any of these move.
 the จ่ายตรงเวลา badge (noon the next day), which is unchanged. A withdrawal costs
 once per day, only if the player isn't back on that day's list (re-signing or
 the admin clearing a duplicate costs nothing), and only if it was made after
-Season 2 began. A season's EXP never goes below 0, so withdrawals can't eat
-into Level earned in an earlier season. Season 1 has neither rule.
+Season 2 began. A season's EXP can go below 0 (withdrew before playing shows
+−100 at once, ranked at the bottom and never on the podium), but Level is built
+from each season floored at 0, so withdrawals can't eat into Level earned in an
+earlier season. Season 1 has neither rule.
 
 **Attendance is a day with a finished game, not `SignUp.checkedInAt`.** The club
 does not use the check-in button — it is null on every row in the database — so

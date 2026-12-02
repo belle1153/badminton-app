@@ -63,14 +63,16 @@ export default async function LeaderboardPage() {
 
   // Everyone who holds each of the top three places — a tie puts two or more
   // people on the same block rather than pushing one of them off it.
-  const holdersOf = (place: number) => top.filter((e) => e.rank === place);
+  // Below-zero EXP (withdrew before playing) never stands on the podium, even
+  // early in a season when fewer than three people have scored.
+  const holdersOf = (place: number) => top.filter((e) => e.rank === place && e.exp > 0);
   // Rendered 2nd, 1st, 3rd so first place stands in the middle.
   const podium = [
     { place: 2, holders: holdersOf(2) },
     { place: 1, holders: holdersOf(1) },
     { place: 3, holders: holdersOf(3) },
   ];
-  const rest = top.filter((e) => e.rank > 3);
+  const rest = top.filter((e) => e.rank > 3 || e.exp <= 0);
   // Below the podium a place can still be shared. Mark those "=4" so a repeated
   // number reads as a genuine tie rather than a mistake.
   const sharedRanks = new Set(
@@ -207,7 +209,9 @@ export default async function LeaderboardPage() {
                         Lv.{entry.level} {entry.rankTitle}
                       </span>
                     </div>
-                    <span className="ml-auto shrink-0 text-[12px] tabular-nums text-(--m-soft)">
+                    <span
+                      className={`ml-auto shrink-0 text-[12px] tabular-nums ${entry.exp < 0 ? "text-[#ff8a8a]" : "text-(--m-soft)"}`}
+                    >
                       {entry.exp.toLocaleString()} EXP
                     </span>
                   </Link>

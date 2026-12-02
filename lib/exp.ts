@@ -237,18 +237,18 @@ export function computeExp(
     b.withdrawPenalty += d.withdrawPenalty;
   }
 
-  // A season never goes below 0: withdrawals cost this season's EXP, never
-  // Level earned in an earlier one (Level is the sum of every season).
-  b.total = Math.max(
-    0,
+  // Can go below 0: withdrawing before earning anything shows as −100 at once.
+  // It used to be floored at 0, which hid the penalty until the player next
+  // played (Frong and Bus, 2 Dec 2026). Level is protected where it's built
+  // instead — see buildSeasonedProgress.
+  b.total =
     b.attendance +
-      b.games +
-      b.wins +
-      b.streakBonus +
-      b.newPartnerBonus +
-      b.badges +
-      b.onTimePay +
-      b.withdrawPenalty
-  );
+    b.games +
+    b.wins +
+    b.streakBonus +
+    b.newPartnerBonus +
+    b.badges +
+    b.onTimePay +
+    b.withdrawPenalty;
   return b;
 }

@@ -138,7 +138,9 @@ async function rankSeason(
   const rows: RankableRow[] = [];
   for (const { athlete, seasoned } of roster) {
     const season = seasoned.seasons.find((x) => x.season.id === seasonId);
-    if (!season || season.progress.exp.total <= 0) continue;
+    // Negative counts too (withdrew before playing): it ranks at the bottom
+    // so the −100 is visible. Only "nothing yet" is left off.
+    if (!season || season.progress.exp.total === 0) continue;
     picked.set(athlete.id, { athlete, s: seasoned, season });
     rows.push({
       athleteId: athlete.id,

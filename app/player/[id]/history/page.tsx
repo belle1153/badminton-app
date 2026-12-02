@@ -109,7 +109,9 @@ export default async function PointsHistoryPage({
           </h1>
           <p className="text-[12.5px] text-(--m-muted)">{athlete.name}</p>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="font-[family-name:var(--font-pixel-display)] text-[22px] text-[#6fdc9a]">
+            <span
+              className={`font-[family-name:var(--font-pixel-display)] text-[22px] ${exp.total < 0 ? "text-[#ff8a8a]" : "text-[#6fdc9a]"}`}
+            >
               {exp.total.toLocaleString()}
             </span>
             <span className="text-[12px] text-(--m-muted)">
@@ -124,7 +126,9 @@ export default async function PointsHistoryPage({
           )}
         </section>
 
-        {seasoned.lifetimeExp === 0 ? (
+        {/* No day at all — a withdrawal before ever playing still has a day
+            (its −100), so it isn't hidden behind "no points yet". */}
+        {days.length === 0 ? (
           <p className={`pixel-frame p-4 text-[13px] text-(--m-muted) ${PANEL}`}>
             ยังไม่มีแต้ม — เริ่มเก็บได้หลังลงเล่นจบเกมแรกครับ
           </p>

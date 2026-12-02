@@ -176,17 +176,34 @@ describe("Season 2 bill and withdrawal EXP", () => {
     expect(late.current.progress.exp.withdrawPenalty).toBe(-100);
   });
 
-  it("a season never goes below 0, so Level from Season 1 is safe", () => {
+  it("withdrawing before playing shows −100 at once, but Level from Season 1 is safe", () => {
+    // Frong and Bus on 2 Dec: withdrew with nothing earned yet. The penalty
+    // must show now (it used to be floored to 0 and looked like it was missed).
     const s = buildSeasonedProgress(
       ME,
-      [day("2026-11-23", 3), withdrawn("2026-12-02", ict("2026-12-01T10:00:00"))],
+      [day("2026-11-23", 3), withdrawn("2026-12-02", ict("2026-12-01T08:03:00"))],
       [d("2026-11-23")],
       new Map(),
       AFTER_S2
     );
     expect(s.current.progress.exp.withdrawPenalty).toBe(-100);
-    expect(s.current.progress.exp.total).toBe(0);
+    expect(s.current.progress.exp.total).toBe(-100);
+    // Level is built from each season floored at 0: it never drops below where
+    // the season started.
     expect(s.lifetimeExp).toBe(s.seasons[0].progress.exp.total);
+    expect(s.current.progress.level.level).toBe(1);
+  });
+
+  it("the −100 still comes off once they play", () => {
+    const s = buildSeasonedProgress(
+      ME,
+      [withdrawn("2026-12-02", ict("2026-12-01T08:03:00")), paidDay("2026-12-07", null)],
+      [d("2026-12-07")],
+      new Map(),
+      AFTER_S2
+    );
+    const played = buildSeasonedProgress(ME, [paidDay("2026-12-07", null)], [d("2026-12-07")], new Map(), AFTER_S2);
+    expect(s.current.progress.exp.total).toBe(played.current.progress.exp.total - 100);
   });
 
   it("Season 1 has neither rule", () => {

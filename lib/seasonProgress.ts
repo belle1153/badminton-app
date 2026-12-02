@@ -69,7 +69,10 @@ export function buildSeasonedProgress(
     return { season, progress };
   });
 
-  const lifetimeExp = seasons.reduce((n, s) => n + s.progress.exp.total, 0);
+  // Each season counts from 0 up: a season in the red (withdrawals before any
+  // play) shows its negative EXP but never pulls Level below where the season
+  // started.
+  const lifetimeExp = seasons.reduce((n, s) => n + Math.max(0, s.progress.exp.total), 0);
   const cur = currentSeason(now, allSeasons).id;
   return {
     seasons,

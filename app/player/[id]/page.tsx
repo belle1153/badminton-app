@@ -261,7 +261,9 @@ export default async function PlayerProfilePage({
                   <span className="ml-auto flex flex-col items-end gap-0.5 text-xs tabular-nums text-(--m-soft)">
                     <span className="flex items-center gap-1.5">
                       <span className="rounded-sm bg-amber-300 px-1.5 text-[10px] font-bold text-[#2a0d10]">{seasonLabel}</span>
-                      {progress.exp.total.toLocaleString()} EXP
+                      <span className={progress.exp.total < 0 ? "text-[#ff8a8a]" : undefined}>
+                        {progress.exp.total.toLocaleString()} EXP
+                      </span>
                     </span>
                     {multiSeason && (
                       <span className="text-[10px] text-(--m-muted)">EXP รวม {seasoned.lifetimeExp.toLocaleString()}</span>

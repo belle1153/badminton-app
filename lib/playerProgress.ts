@@ -215,7 +215,7 @@ export function buildPlayerProgress(
 
   return {
     exp,
-    level: levelProgress(exp.total),
+    level: levelProgress(Math.max(0, exp.total)),
     achievements,
     longestStreakDays: streakDays,
     daysPlayed: days.length,
