@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { isAdmin } from "@/lib/adminAuth";
 import { SKILL_LABELS } from "@/lib/matching";
+import { ENGLISH_NAME_ERROR, isEnglishName } from "@/lib/nameRules";
 
 // Derived from the canonical skill list in lib/matching so this never drifts
 // out of sync if a level is ever added or renamed.
@@ -22,6 +23,14 @@ export async function PATCH(
   if (body.name !== undefined) {
     const name = String(body.name).trim();
     if (!name) return NextResponse.json({ error: "กรุณาใส่ชื่อ" }, { status: 400 });
+    // Renaming to Thai is blocked; saving a Thai name already on file isn't,
+    // so editing an old player's skill or photo still works.
+    if (!isEnglishName(name)) {
+      const current = await prisma.athlete.findUnique({ where: { id }, select: { name: true } });
+      if (current?.name !== name) {
+        return NextResponse.json({ error: ENGLISH_NAME_ERROR }, { status: 400 });
+      }
+    }
     // Case-insensitive duplicate check against everyone else.
     const dup = await prisma.athlete.findFirst({
       where: { name: { equals: name, mode: "insensitive" }, NOT: { id } },

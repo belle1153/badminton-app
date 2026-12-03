@@ -7,6 +7,7 @@ import { addMySignup } from "@/lib/mySignups";
 import Toast from "../session/Toast";
 import IdentityConfirm, { type SimilarPlayer } from "../session/IdentityConfirm";
 import { slotLabel, slotTime } from "@/lib/sessionTime";
+import { blocksNewName, ENGLISH_NAME_HINT } from "@/lib/nameRules";
 
 interface DayOption {
   id: string;
@@ -43,6 +44,9 @@ export default function MultiSignUpForm({ days }: { days: DayOption[] }) {
   const [pendingDays, setPendingDays] = useState<DayOption[]>([]);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearMessage = useCallback(() => setMessage(null), []);
+  // New names must be English; an existing (even Thai) name picked or typed in
+  // full is fine. The server checks again.
+  const nameBlocked = blocksNewName(name, athleteId !== null, suggestions);
 
   // One time choice covers every ticked day. When they all start at the same
   // time the button is just that time ("19:00 น."); when they don't, it reads
@@ -99,6 +103,7 @@ export default function MultiSignUpForm({ days }: { days: DayOption[] }) {
     }
     if (!res.ok) return { text: `${day.label}: ${data.error ?? "ลงชื่อไม่สำเร็จ"}`, ok: false };
     addMySignup(day.id, data.id);
+    if (data.athleteId) setAthleteId(data.athleteId);
     setDoneDays((prev) => new Set(prev).add(day.id));
     return {
       text: `${day.label}: ลงชื่อสำเร็จ${data.status === "WAITLIST" ? " (สำรอง)" : ""}`,
@@ -168,6 +173,10 @@ export default function MultiSignUpForm({ days }: { days: DayOption[] }) {
       setMessage({ text: "เลือกวันก่อนครับ", ok: false });
       return;
     }
+    if (nameBlocked) {
+      setMessage({ text: ENGLISH_NAME_HINT, ok: false });
+      return;
+    }
     setLoading(true);
     setSimilar(null);
     try {
@@ -196,7 +205,7 @@ export default function MultiSignUpForm({ days }: { days: DayOption[] }) {
       <div className="relative">
         <input
           required
-          placeholder="ชื่อของคุณ (พิมพ์เพื่อค้นหา)"
+          placeholder="ชื่อภาษาอังกฤษ (พิมพ์เพื่อค้นหา)"
           value={name}
           onChange={(e) => {
             setName(e.target.value);
@@ -229,6 +238,9 @@ export default function MultiSignUpForm({ days }: { days: DayOption[] }) {
           </ul>
         )}
       </div>
+      {nameBlocked && (
+        <p className="-mt-1 text-xs text-red-600">{ENGLISH_NAME_HINT}</p>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-medium text-gray-700">เลือกวัน (เลือกได้หลายวัน)</span>

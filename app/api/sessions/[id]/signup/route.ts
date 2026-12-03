@@ -11,6 +11,7 @@ import { blockCapacities } from "@/lib/capacity";
 import { slotLabel } from "@/lib/sessionTime";
 import { rebalanceSession } from "@/lib/seating";
 import { findSimilarNames } from "@/lib/nameSimilarity";
+import { ENGLISH_NAME_HINT, isEnglishName } from "@/lib/nameRules";
 
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -54,6 +55,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (athlete) {
       name = athlete.name;
     } else {
+      // A brand-new player: English names only, so the same person can't come
+      // back as "บอส" one day and "Boss" the next. Existing Thai names still
+      // matched above, so no one's history is cut off.
+      if (!isEnglishName(name)) {
+        return NextResponse.json({ error: ENGLISH_NAME_HINT, notEnglish: true }, { status: 400 });
+      }
       // No exact match. Before creating a second record, check whether this is
       // an existing player typed differently — "P’Note" once became a separate
       // person from "Note" and split that player's history in half. Only the

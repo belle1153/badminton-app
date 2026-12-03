@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { isAdmin } from "@/lib/adminAuth";
 import { SKILL_LABELS } from "@/lib/matching";
 import { rankNameMatches } from "@/lib/nameSearch";
+import { ENGLISH_NAME_ERROR, isEnglishName } from "@/lib/nameRules";
 
 const VALID_SKILLS = new Set(Object.keys(SKILL_LABELS));
 
@@ -40,6 +41,9 @@ export async function POST(req: NextRequest) {
   const skillLevel = body.skillLevel;
 
   if (!name) return NextResponse.json({ error: "กรุณาใส่ชื่อ" }, { status: 400 });
+  if (!isEnglishName(name)) {
+    return NextResponse.json({ error: ENGLISH_NAME_ERROR }, { status: 400 });
+  }
   if (!VALID_SKILLS.has(skillLevel)) {
     return NextResponse.json({ error: "ระดับมือไม่ถูกต้อง" }, { status: 400 });
   }

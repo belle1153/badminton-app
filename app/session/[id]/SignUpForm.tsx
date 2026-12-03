@@ -7,6 +7,7 @@ import { addMySignup } from "@/lib/mySignups";
 import Toast from "../Toast";
 import IdentityConfirm, { type SimilarPlayer } from "../IdentityConfirm";
 import { slotLabel } from "@/lib/sessionTime";
+import { blocksNewName, ENGLISH_NAME_HINT } from "@/lib/nameRules";
 
 interface AthleteSuggestion {
   id: string;
@@ -35,6 +36,9 @@ export default function SignUpForm({
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const clearMessage = useCallback(() => setMessage(null), []);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // New names must be English; an existing (even Thai) name picked or typed in
+  // full is fine. The server checks again.
+  const nameBlocked = blocksNewName(name, athleteId !== null, suggestions);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -131,6 +135,11 @@ export default function SignUpForm({
     e.preventDefault();
     setError(null);
     setSimilar(null);
+    if (nameBlocked) {
+      // The hint is already under the box; the toast just answers the tap.
+      setMessage({ text: ENGLISH_NAME_HINT, ok: false });
+      return;
+    }
     setLoading(true);
     try {
       const r = await submit(false);
@@ -159,7 +168,7 @@ export default function SignUpForm({
       <div className="relative">
         <input
           required
-          placeholder="ชื่อของคุณ (พิมพ์เพื่อค้นหา)"
+          placeholder="ชื่อภาษาอังกฤษ (พิมพ์เพื่อค้นหา)"
           value={name}
           onChange={(e) => handleNameChange(e.target.value)}
           onFocus={() => setShowSuggestions(true)}
@@ -183,6 +192,9 @@ export default function SignUpForm({
           </ul>
         )}
       </div>
+      {nameBlocked && (
+        <p className="-mt-1 text-xs text-red-600">{ENGLISH_NAME_HINT}</p>
+      )}
 
       <div className="grid grid-cols-2 gap-2">
         {(["EARLY", "LATE"] as const).map((slot) => (

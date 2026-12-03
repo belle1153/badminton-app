@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { isAdmin } from "@/lib/adminAuth";
 import { rebalanceSession } from "@/lib/seating";
 import { SKILL_LABELS } from "@/lib/matching";
+import { ENGLISH_NAME_ERROR, isEnglishName } from "@/lib/nameRules";
 
 const VALID_SKILLS = new Set(Object.keys(SKILL_LABELS));
 
@@ -40,6 +41,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const found = await prisma.athlete.findFirst({
     where: { name: { equals: name, mode: "insensitive" } },
   });
+  // A new player needs an English name, same as a self sign-up.
+  if (!found && !isEnglishName(name)) {
+    return NextResponse.json({ error: ENGLISH_NAME_ERROR }, { status: 400 });
+  }
   const athlete = found
     ? await prisma.athlete.update({ where: { id: found.id }, data: { skillLevel } })
     : await prisma.athlete.create({ data: { name, skillLevel } });
